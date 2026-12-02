@@ -1,0 +1,68 @@
+/*******************************************************************************
+ * Variables used throughout the theme.
+ * Temporal Imprints — archive / film-criticism palette.
+ * Every variable from the original file is kept (the theme gem reads them);
+ * only values changed, and the "Archive palette" and "Typography" blocks are new.
+ ******************************************************************************/
+
+@use "sass:color";
+
+// Colors
+$red-color: #ff3636 !default;
+$red-color-dark: #b71c1c !default;
+$orange-color: #f29105 !default;
+$blue-color: #0076df !default;
+$blue-color-dark: #00369f !default;
+$cyan-color: #2698ba !default;
+$light-cyan-color: color.adjust($cyan-color, $lightness: 25%);
+$green-color: #00ab37 !default;
+$green-color-lime: #b7d12a !default;
+$green-color-dark: #009f06 !default;
+$green-color-light: #ddffdd !default;
+$green-color-bright: #11d68b !default;
+$purple-color: #b509ac !default;
+$light-purple-color: color.adjust($purple-color, $lightness: 25%);
+$pink-color: #f92080 !default;
+$pink-color-light: #ffdddd !default;
+$yellow-color: #efcc00 !default;
+
+// Warm neutrals (original greys, shifted toward paper and ink)
+$grey-color: #828282 !default;
+$grey-color-light: #e4dccb;
+$grey-color-dark: #1a1814;
+$grey-900: #25221c;
+
+$white-color: #ffffff !default;
+$black-color: #000000 !default;
+
+// Archive palette (new)
+$paper-color: #f6f1e7 !default; // page background, light mode
+$ink-color: #1d1a16 !default; // body text, light mode
+$muted-color: #5f574b !default; // secondary text, light mode (about 6:1 on paper)
+$accent-color: #8c2f1b !default; // oxblood / leader-tape red, light mode links
+$dark-paper-color: #15130f !default; // page background, dark mode
+$dark-ink-color: #e8e0d0 !default; // body text, dark mode
+$dark-muted-color: #a89f8d !default; // secondary text, dark mode
+$dark-accent-color: #d9a441 !default; // projector-lamp amber, dark mode links
+
+// Theme colors
+$code-bg-color-light: rgba($accent-color, 0.06);
+$code-bg-color-dark: #26221b !default;
+
+// Typography (system stacks only: no webfont requests, no changes to <head>)
+$serif-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif !default;
+$sans-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+
+// Font awesome location
+$fa-font-path: "../webfonts";
+
+// Back To Top button config
+$back-to-top-z-index: 10;
+$back-to-top-bottom: 30px;
+$back-to-top-right: 30px;
+$back-to-top-diameter: 40px;
+$back-to-top-height: $back-to-top-diameter;
+$back-to-top-width: $back-to-top-diameter;
+
+// Max width default
+$max-content-width: 930px !default;
