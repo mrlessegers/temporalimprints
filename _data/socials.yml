@@ -1,7 +1,5 @@
-# Social links shown under the About page. Order is the order below.
+# This file contains the social media links and usernames of the author.
+# The socials are displayed in the order they are defined here.
+# Add more later, for example: github_username: yourname
 email: admendizabal@up.edu.ph
-linkedin_username: adrian-mendizabal-78a5121b
-x_username: lessegers
-instagram_id: admendizabal
-facebook_id: blainnard.daemiaz
 rss_icon: true
