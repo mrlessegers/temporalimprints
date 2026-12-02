@@ -48,14 +48,13 @@ pagination:
         {% endif %}
       </h2>
 
-      <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>
+      <p class="ti-byline">By {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}</p>
 
-      {% if post.categories.size > 0 %}
-      <p class="ti-filed">
-        Filed under:
-        {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}
+      <p class="ti-meta">
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>
+        {% if post.categories.size > 0 %}&nbsp;&middot;&nbsp; Filed under:
+        {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
       </p>
-      {% endif %}
 
       {% if post.thumbnail %}
       <img class="ti-lead" src="{{ post.thumbnail | relative_url }}" alt="{{ post.title }}" loading="lazy">

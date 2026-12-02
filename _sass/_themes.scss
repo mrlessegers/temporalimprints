@@ -10,9 +10,9 @@
  ******************************************************************************/
 @use "variables" as v;
 
-/* Header fonts (Study B): Montserrat for the name, Cardo italic for the tagline.
-   If the import ever fails, the fallbacks below take over. */
-@import url("https://fonts.googleapis.com/css2?family=Cardo:ital@1&family=Montserrat:wght@600&display=swap");
+/* Fonts (Study 2): Montserrat for the name and titles, Cardo italic for taglines
+   and dates, Lora for reading. Fallbacks apply if the import ever fails. */
+@import url("https://fonts.googleapis.com/css2?family=Cardo:ital@1&family=Lora:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@600;700&display=swap");
 
 @mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
   color-scheme: $scheme;
@@ -397,24 +397,36 @@ html body table {
   white-space: nowrap;
 }
 
-/* Fixed still under the header, set in _config.yml (home_banner) */
+/* Fixed still under the header, edge to edge (home_banner in _config.yml).
+   If a thin gap shows between the menu and the image, change the -3rem. */
 .ti-banner {
-  margin: 1.75rem 0 0;
+  position: relative;
+  margin: -3rem calc(50% - 50vw) 0;
 }
 
 .ti-banner img {
   display: block;
   width: 100%;
-  aspect-ratio: 2.39 / 1;
+  aspect-ratio: 4.5 / 1;
+  min-height: 9rem;
+  max-height: 20rem;
   object-fit: cover;
 }
 
 .ti-banner figcaption {
-  margin-top: 0.5rem;
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
   font-family: Cardo, Georgia, "Times New Roman", serif;
   font-size: 0.8125rem;
   font-style: italic;
-  color: var(--global-text-color-light);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* The full-width image must not create a sideways scrollbar */
+html body {
+  overflow-x: clip;
 }
 
 .ti-list {
@@ -429,12 +441,13 @@ html body table {
 }
 
 .ti-entry h2 {
-  font-family: v.$body-font;
-  font-size: 0.875rem;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.5rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  margin: 0 0 0.35rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  margin: 0 0 0.5rem;
 }
 
 .ti-entry h2 a {
@@ -446,21 +459,25 @@ html body table {
   color: var(--global-theme-color);
 }
 
-.ti-entry time {
-  display: block;
-  font-family: v.$body-font;
-  font-size: 0.75rem;
+.ti-entry .ti-byline {
+  margin: 0 0 0.3rem;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color);
+}
+
+.ti-entry .ti-meta {
+  margin: 0 0 1.5rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-style: italic;
   color: var(--global-text-color-light);
 }
 
-.ti-entry .ti-filed {
-  margin: 0 0 1.25rem;
-  font-family: v.$body-font;
-  font-size: 0.75rem;
-  color: var(--global-text-color-light);
-}
-
-.ti-entry .ti-filed a {
+.ti-entry .ti-meta a {
   color: var(--global-theme-color);
   text-decoration: none;
 }
@@ -475,9 +492,9 @@ html body table {
 }
 
 .ti-body {
-  font-family: v.$body-font;
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  font-family: Lora, Georgia, "Times New Roman", serif;
+  font-size: 0.96875rem;
+  line-height: 1.75;
 }
 
 .ti-body p {
@@ -493,4 +510,36 @@ html body table {
 .ti-body img {
   max-width: 100%;
   height: auto;
+}
+
+/* Reading pages (single posts, About): same families as the front page */
+html body .post h1,
+html body .post h2,
+html body .post h3,
+html body .post h4,
+html body article h1,
+html body article h2,
+html body article h3,
+html body article h4 {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+html body article {
+  font-family: Lora, Georgia, "Times New Roman", serif;
+  font-size: 0.96875rem;
+  line-height: 1.75;
+}
+
+html body .post .post-meta,
+html body .post .post-tags {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+}
+
+@media (max-width: 767.98px) {
+  .ti-entry h2 {
+    font-size: 1.25rem;
+  }
 }
