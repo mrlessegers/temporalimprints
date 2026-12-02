@@ -48,11 +48,11 @@ pagination:
         {% endif %}
       </h2>
 
-      <p class="ti-byline">By {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}</p>
-
       <p class="ti-meta">
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%B %-d, %Y' }}</time>
-        {% if post.categories.size > 0 %}&nbsp;&middot;&nbsp; Filed under:
+        {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}
+        <span class="ti-sep">/</span>
+        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
+        {% if post.categories.size > 0 %}<span class="ti-sep">/</span>
         {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
       </p>
 
