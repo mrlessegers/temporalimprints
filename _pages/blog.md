@@ -49,15 +49,11 @@ pagination:
       </h2>
 
       <p class="ti-meta">
-        {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}
-        <span class="ti-sep">&middot;</span>
-        <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-        {% if post.categories.size > 0 %}<span class="ti-sep">&middot;</span>
-        {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
+        by {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}<span class="ti-sep">&middot;</span><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%-d %b %Y' }}</time>{% if post.categories.size > 0 %}<span class="ti-sep">&middot;</span>in {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
       </p>
 
       {% if post.thumbnail %}
-      <img class="ti-lead" src="{{ post.thumbnail | relative_url }}" alt="{{ post.title }}" loading="lazy">
+      <img class="ti-lead{% if post.thumbnail_size %} ti-lead--{{ post.thumbnail_size }}{% endif %}" src="{{ post.thumbnail | relative_url }}" alt="{{ post.title }}" loading="lazy">
       {% endif %}
 
       <div class="ti-body">

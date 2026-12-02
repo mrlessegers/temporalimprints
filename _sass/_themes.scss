@@ -12,7 +12,7 @@
 
 /* Fonts: Montserrat for the name, titles and byline line, Cardo italic for the
    tagline and caption. Body text stays in Verdana (no download needed). Fallbacks apply if the import ever fails. */
-@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow&family=Cardo:ital@1&family=Montserrat:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@500;600&display=swap");
 
 @mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
   color-scheme: $scheme;
@@ -447,14 +447,15 @@ html body {
   border-bottom: 1px solid var(--global-divider-color);
 }
 
+/* Post heading: bold Cardo title, tight italic Cardo byline */
 .ti-entry h2 {
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1.3125rem;
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.005em;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
   text-transform: none;
-  margin: 0 0 0.6rem;
+  margin: 0 0 0.15rem;
 }
 
 .ti-entry h2 a {
@@ -467,23 +468,22 @@ html body {
 }
 
 .ti-entry .ti-meta {
-  margin: 0 0 1.25rem;
-  font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif;
-  font-stretch: condensed;
-  font-size: 0.84375rem;
+  margin: 0 0 0.85rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
+  font-style: italic;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   text-transform: none;
   color: var(--global-text-color-light);
 }
 
 .ti-entry .ti-meta .ti-sep {
   margin: 0 0.3em;
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
-  font-size: 1.6em;
-  font-weight: 600;
+  font-style: normal;
+  font-size: 1.1em;
   line-height: 0;
-  vertical-align: 0.02em;
+  vertical-align: -0.04em;
   opacity: 0.8;
 }
 
@@ -499,19 +499,52 @@ html body {
   text-underline-offset: 0.2em;
 }
 
+/* Lead image (thumbnail). Size per post with thumbnail_size in the post header:
+   full (default), wide, left or right. */
 .ti-lead {
   display: block;
   width: 100%;
   height: auto;
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   border-radius: 0;
   outline: 1px solid var(--ti-edge);
+}
+
+.ti-lead--wide {
+  position: relative;
+  left: 50%;
+  width: min(100vw, 72rem);
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.ti-lead--left,
+.ti-lead--right {
+  width: 45%;
+  margin-bottom: 0.75rem;
+}
+
+.ti-lead--left {
+  float: left;
+  margin-right: 1.5rem;
+}
+
+.ti-lead--right {
+  float: right;
+  margin-left: 1.5rem;
+}
+
+.ti-entry::after,
+.ti-body::after {
+  content: "";
+  display: block;
+  clear: both;
 }
 
 .ti-body {
   font-family: v.$body-font;
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
 .ti-body p {
@@ -529,6 +562,33 @@ html body {
   height: auto;
 }
 
+/* Images inside a post: add {: .wide}, {: .left} or {: .right} after the image */
+html body article img.wide {
+  position: relative;
+  left: 50%;
+  width: min(100vw, 72rem);
+  max-width: none;
+  transform: translateX(-50%);
+  margin: 0.5rem 0 1.25rem;
+}
+
+html body article img.left,
+html body article img.right {
+  width: 45%;
+  margin-top: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+html body article img.left {
+  float: left;
+  margin-right: 1.5rem;
+}
+
+html body article img.right {
+  float: right;
+  margin-left: 1.5rem;
+}
+
 /* Reading pages (single posts, About): same families as the front page */
 html body .post h1,
 html body .post h2,
@@ -538,7 +598,8 @@ html body article h1,
 html body article h2,
 html body article h3,
 html body article h4 {
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -550,17 +611,28 @@ html body article {
 
 html body .post .post-meta,
 html body .post .post-tags {
-  font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif;
-  font-stretch: condensed;
-  font-size: 0.84375rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
+  font-style: italic;
   font-weight: 400;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   text-transform: none;
 }
 
 @media (max-width: 767.98px) {
   .ti-entry h2 {
-    font-size: 1.125rem;
+    font-size: 1.3125rem;
+  }
+
+  /* On phones, side images go full width so the text is not squeezed */
+  .ti-lead--left,
+  .ti-lead--right,
+  html body article img.left,
+  html body article img.right {
+    float: none;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
   }
 }
 
@@ -652,9 +724,9 @@ html body .social .contact-note {
 
 /* Heading: plain category name, no tag icon */
 html body .post-header:has(+ article.archive) .post-title {
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
   font-size: 1.5rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
   margin: 0 0 0.25rem;
 }
