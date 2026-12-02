@@ -10,6 +10,10 @@
  ******************************************************************************/
 @use "variables" as v;
 
+/* Header fonts (Study B): Montserrat for the name, Cardo italic for the tagline.
+   If the import ever fails, the fallbacks below take over. */
+@import url("https://fonts.googleapis.com/css2?family=Cardo:ital@1&family=Montserrat:wght@600&display=swap");
+
 @mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
   color-scheme: $scheme;
   --global-bg-color: #{$bg};
@@ -278,14 +282,35 @@ html body nav a {
   color: var(--global-text-color-light);
 }
 
-/* The site name in the menu: the one typewriter touch */
+/* Header, one line: TEMPORAL IMPRINTS / working against time */
 html body nav a.navbar-brand {
-  font-family: v.$mono-font;
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0;
-  text-transform: none;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
   color: var(--global-text-color);
+}
+
+html body nav a.navbar-brand::after {
+  content: "\2002/\2002 working against time";
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--global-text-color-light);
+}
+
+/* On phones keep only the name so the menu does not wrap */
+@media (max-width: 767.98px) {
+  html body nav a.navbar-brand {
+    letter-spacing: 0.2em;
+  }
+  html body nav a.navbar-brand::after {
+    content: none;
+  }
 }
 
 html body nav a:hover,
@@ -356,22 +381,20 @@ html body table {
  * Front page: the list of full-text entries (used by _pages/blog.md)
  ******************************************************************************/
 
+/* The visible title now lives in the menu; the page keeps a hidden h1 */
 .ti-masthead {
-  padding: 1rem 0 2.5rem;
-  border-bottom: 1px solid var(--global-divider-color);
+  padding: 0;
+  border: 0;
 }
 
-/* The blog name: the one typewriter touch */
 .ti-masthead h1 {
-  font-family: v.$mono-font;
-  font-size: 1.5rem;
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-}
-
-.ti-masthead p {
-  margin: 0.5rem 0 0;
-  color: var(--global-text-color-light);
-  font-style: italic;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .ti-list {

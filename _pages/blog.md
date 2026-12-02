@@ -20,7 +20,6 @@ pagination:
 
   <header class="ti-masthead">
     <h1>{{ site.blog_name }}</h1>
-    <p>{{ site.blog_description }}</p>
   </header>
 
   <div class="ti-list">
