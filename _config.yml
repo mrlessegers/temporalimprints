@@ -139,6 +139,10 @@ blog_description: working against time
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
+home_banner: /assets/img/banner.jpg
+home_banner_caption: Pierrot le fou (1965), dir. Jean-Luc Godard
+home_banner_position: 50% 25%
+
 # Pagination
 pagination:
   enabled: true
