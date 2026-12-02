@@ -1,0 +1,200 @@
+---
+layout: null
+permalink: /tools/banner/
+nav: false
+sitemap: false
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Banner framer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cardo:ital@1&family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Banner framer for temporal imprints (private helper page, not in the menu)
+   IDEA a film viewfinder: slide the still behind a fixed widescreen gate
+   PICTURE the banner gate itself, at the site's real 4.5:1 shape, plus a phone gate
+   COLOUR navy #0b1730 ground, pale ink, gold accent #e3c38a (the site's own Blue mode)
+   TYPE Montserrat for labels and title, Verdana for text (as on the site)
+   LAYOUT laptop: wide gate full width, phone gate + controls + output beneath in two columns; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1730);--panel:light-dark(#f2f2ee,#11213f);--ink:light-dark(#1a1a1a,#dbe4f5);--mute:light-dark(#595959,#93a3c0);--acc:light-dark(#1d4f91,#e3c38a);--line:light-dark(rgba(0,0,0,.14),rgba(190,210,255,.18))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Verdana,Geneva,"DejaVu Sans",sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-block:28px 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(26px,4vw,36px)/1.1 Montserrat,Arial,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+.lede{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.gate{position:relative;width:100%;aspect-ratio:4.5/1;min-height:9rem;max-height:20rem;overflow:hidden;background:#000;cursor:grab;touch-action:none;border-radius:2px}
+.gate.drag{cursor:grabbing}
+.gate img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.hint{position:absolute;left:12px;top:10px;font:500 12px Montserrat,Arial,sans-serif;color:#fff;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:2px}
+.cap{font:12px Verdana,sans-serif;color:var(--mute);margin:6px 0 0}
+.grid{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:28px;margin-top:26px;align-items:start}
+.phone{width:100%;max-width:220px;border:1px solid var(--line);border-radius:18px;padding:22px 8px 30px;background:var(--panel)}
+.phone .gate{aspect-ratio:390/144;height:auto;min-height:0;cursor:grab}
+.lab{font:600 13px Montserrat,Arial,sans-serif;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+button,.file{font:500 14px Montserrat,Arial,sans-serif;min-height:40px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:3px;cursor:pointer}
+button:hover,.file:hover{border-color:var(--acc)}
+button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.file{position:relative;display:inline-flex;align-items:center}
+.slide{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:0 0 10px}
+.slide span{font-size:13px;color:var(--mute)}
+.slide output{font-variant-numeric:tabular-nums;text-align:right}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.out{margin-top:20px;border:1px solid var(--line);background:var(--panel);padding:14px 16px;border-radius:3px}
+.out code{display:block;font:15px/1.4 "Courier New",monospace;overflow-wrap:anywhere;margin:4px 0 12px;color:var(--acc)}
+.small{font-size:13px;color:var(--mute);margin:10px 0 0}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}.phone{margin:0 auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Banner framer</h1>
+  <p class="lede">Pick a still from your site, drag it inside the frame, then copy the lines into <b>_config.yml</b>. <a href="{{ '/' | relative_url }}" style="color:var(--acc)">Back to the site</a></p>
+
+  <div class="gate" id="g1"><img id="i1" alt="Banner preview, laptop width"><span class="hint">Drag to move</span></div>
+  <p class="cap">Laptop: the banner exactly as cropped on the home page.</p>
+
+  <div class="grid">
+    <div>
+      <p class="lab">On a phone</p>
+      <div class="phone"><div class="gate" id="g2"><img id="i2" alt="Banner preview, phone width"></div></div>
+      <p class="small">Phones show a taller slice, so check both.</p>
+    </div>
+
+    <div>
+      <p class="lab">1. Your still</p>
+      <div class="row">
+        <select id="pick" style="font:15px Verdana,sans-serif;min-height:40px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:3px;max-width:100%"></select>
+        <label class="file">Or a file from your computer…<input type="file" id="file" accept="image/*"></label>
+      </div>
+      <p class="small" id="fname" style="margin:-8px 0 18px"></p>
+
+      <p class="lab">2. Quick positions</p>
+      <div class="row" id="presets">
+        <button data-y="0">Top</button>
+        <button data-y="30">Upper</button>
+        <button data-y="50">Middle</button>
+        <button data-y="70">Lower</button>
+        <button data-y="100">Bottom</button>
+      </div>
+
+      <p class="lab">3. Fine-tune</p>
+      <div class="slide"><span>Up / down</span><input type="range" id="ry" min="0" max="100" value="45"><output id="oy">45%</output></div>
+      <div class="slide"><span>Left / right</span><input type="range" id="rx" min="0" max="100" value="50"><output id="ox">50%</output></div>
+
+      <div class="out">
+        <p class="lab" style="margin:0">Lines for _config.yml</p>
+        <code id="line"></code>
+        <div class="row" style="margin:0">
+          <button id="copy">Copy lines</button>
+          <button id="reset">Back to current</button>
+          <a class="file" style="text-decoration:none" href="https://github.com/mrlessegers/temporalimprints/edit/main/_config.yml" target="_blank" rel="noopener">Open _config.yml on GitHub</a>
+          <span class="small" id="msg" style="margin:auto 0"></span>
+        </div>
+      </div>
+      <p class="small">0% shows the top (or left) edge of the image, 100% the bottom (or right). A file from your computer must also be uploaded to assets/img/ on GitHub before the site can use it.</p>
+    </div>
+  </div>
+</div>
+
+{% assign ti_imgs = site.static_files | where_exp: "f", "f.path contains '/assets/img/'" %}
+<script>
+{
+  const IMAGES = [{% for f in ti_imgs %}{% assign ext = f.extname | downcase %}{% if ext == '.jpg' or ext == '.jpeg' or ext == '.png' or ext == '.gif' %}{{ f.path | jsonify }},{% endif %}{% endfor %}];
+  const CURRENT = {{ site.home_banner | default: '' | jsonify }};
+  const CURRENT_POS = {{ site.home_banner_position | default: '50% 25%' | jsonify }};
+  const BASE = {{ site.baseurl | default: '' | jsonify }};
+
+  const $ = id => document.getElementById(id);
+  const imgs = [$('i1'), $('i2')];
+  const gates = [$('g1'), $('g2')];
+  let x = 50, y = 25, path = CURRENT, fromFile = false;
+
+  const word = { top: 0, center: 50, bottom: 100, left: 0, right: 100 };
+  const parse = s => {
+    const p = String(s).trim().split(/\s+/).map(v => v in word ? word[v] : parseFloat(v));
+    if (p.length === 1) return String(s).trim() in { top: 1, bottom: 1 } ? [50, p[0]] : [p[0], 50];
+    return [isNaN(p[0]) ? 50 : p[0], isNaN(p[1]) ? 50 : p[1]];
+  };
+  const startPos = parse(CURRENT_POS);
+  x = startPos[0]; y = startPos[1];
+
+  const render = () => {
+    imgs.forEach(im => im.style.objectPosition = x + '% ' + y + '%');
+    $('ry').value = y; $('rx').value = x;
+    $('oy').textContent = y + '%'; $('ox').textContent = x + '%';
+    $('line').textContent = (fromFile ? 'home_banner: /assets/img/YOUR-FILE-NAME' : 'home_banner: ' + path) + '\nhome_banner_position: ' + x + '% ' + y + '%';
+    $('line').style.whiteSpace = 'pre-wrap';
+    document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.y === y)));
+  };
+  const setSrc = src => imgs.forEach(im => im.src = src);
+
+  const pick = $('pick');
+  const list = IMAGES.slice();
+  if (CURRENT && list.indexOf(CURRENT) < 0) list.unshift(CURRENT);
+  pick.innerHTML = '';
+  list.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p; o.textContent = p.replace('/assets/img/', '') + (p === CURRENT ? '  (current banner)' : '');
+    pick.appendChild(o);
+  });
+  if (!list.length) { const o = document.createElement('option'); o.textContent = 'No images in assets/img yet'; pick.appendChild(o); }
+  if (CURRENT) pick.value = CURRENT;
+  $('fname').textContent = CURRENT ? 'Your current banner is loaded.' : 'No banner set in _config.yml yet.';
+  if (list.length) { path = pick.value; setSrc(BASE + path); }
+
+  pick.addEventListener('change', () => { path = pick.value; fromFile = false; setSrc(BASE + path); $('fname').textContent = ''; render(); });
+
+  $('file').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { setSrc(r.result); fromFile = true; $('fname').textContent = f.name + ' (upload it to assets/img/ to use it)'; render(); };
+    r.readAsDataURL(f);
+  });
+
+  gates.forEach((g, gi) => {
+    let start = null;
+    g.addEventListener('pointerdown', e => {
+      const im = imgs[gi];
+      if (!im.naturalWidth) return;
+      const gw = g.clientWidth, gh = g.clientHeight;
+      const scale = Math.max(gw / im.naturalWidth, gh / im.naturalHeight);
+      start = { px: e.clientX, py: e.clientY, x: x, y: y, exX: im.naturalWidth * scale - gw, exY: im.naturalHeight * scale - gh };
+      g.setPointerCapture(e.pointerId); g.classList.add('drag');
+    });
+    g.addEventListener('pointermove', e => {
+      if (!start) return;
+      const clamp = v => Math.round(Math.min(100, Math.max(0, v)));
+      if (start.exY > 1) y = clamp(start.y - (e.clientY - start.py) / start.exY * 100);
+      if (start.exX > 1) x = clamp(start.x - (e.clientX - start.px) / start.exX * 100);
+      render();
+    });
+    const end = () => { start = null; g.classList.remove('drag'); };
+    g.addEventListener('pointerup', end); g.addEventListener('pointercancel', end);
+  });
+
+  $('ry').addEventListener('input', e => { y = +e.target.value; render(); });
+  $('rx').addEventListener('input', e => { x = +e.target.value; render(); });
+  document.querySelectorAll('#presets button').forEach(b => b.addEventListener('click', () => { y = +b.dataset.y; render(); }));
+  $('reset').addEventListener('click', () => {
+    x = startPos[0]; y = startPos[1]; fromFile = false; path = CURRENT || path;
+    if (path) { pick.value = path; setSrc(BASE + path); }
+    $('msg').textContent = ''; render();
+  });
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('line').textContent); $('msg').textContent = 'Copied.'; }
+    catch (err) { $('msg').textContent = 'Select the lines above and copy them.'; }
+  });
+
+  render();
+}
+</script>
+</body>
+</html>
