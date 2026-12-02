@@ -2,7 +2,7 @@
 # Site settings
 # -----------------------------------------------------------------------------
 
-title: Temporal Imprints # the website title (if blank, full name will be used instead)
+title: temporal imprints # the website title (if blank, full name will be used instead)
 first_name: Adrian
 middle_name: D.
 last_name: Mendizabal
@@ -134,7 +134,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # Blog
 # -----------------------------------------------------------------------------
 
-blog_name: Temporal Imprints # blog_name will be displayed in your blog page
+blog_name: temporal imprints # blog_name will be displayed in your blog page
 blog_description: working against time
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
