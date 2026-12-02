@@ -542,3 +542,84 @@ html body .post .post-tags {
     font-size: 1.125rem;
   }
 }
+
+/*******************************************************************************
+ * About page
+ * The theme's About layout is the only page whose header has a .desc line,
+ * so these rules touch nothing else.
+ ******************************************************************************/
+
+/* Replace the repeated site name with a small "About" label */
+html body .post-header:has(> .desc) {
+  margin: 0 0 2rem;
+  padding: 0;
+  border: 0;
+}
+
+html body .post-header:has(> .desc) .post-title {
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+html body .post-header:has(> .desc) .post-title::before {
+  content: "About";
+  display: block;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+html body .post-header:has(> .desc) .desc {
+  display: none;
+}
+
+/* A narrow reading column */
+html body .post-header:has(> .desc) ~ article {
+  max-width: 36rem;
+}
+
+/* The first paragraph reads as the statement */
+html body .post-header:has(> .desc) ~ article .clearfix > p:first-child {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--global-text-color);
+}
+
+/* The last paragraph reads as a credit line */
+html body .post-header:has(> .desc) ~ article .clearfix > p:last-child:not(:first-child) {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--global-divider-color);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--global-text-color-light);
+}
+
+/* Contact icons: small, muted, left-aligned; the duplicate email note is hidden */
+html body .social {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+html body .social .contact-icons {
+  font-size: 1rem;
+  text-align: left;
+}
+
+html body .social .contact-icons a {
+  margin-right: 0.9rem;
+  color: var(--global-text-color-light);
+}
+
+html body .social .contact-icons a:hover {
+  color: var(--global-theme-color);
+}
+
+html body .social .contact-note {
+  display: none;
+}
