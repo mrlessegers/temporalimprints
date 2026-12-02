@@ -6,6 +6,10 @@ nav: true
 nav_order: 2
 subtitle: University Researcher, UP Film Institute. Film critic. Archivist.
 
+profile:
+  align: right
+  image: your-photo.jpg
+  
 selected_papers: false
 social: true
 
