@@ -135,7 +135,7 @@ bing_site_verification: # out your bing-site-verification ID (Bing Webmaster)
 # -----------------------------------------------------------------------------
 
 blog_name: Temporal Imprints # blog_name will be displayed in your blog page
-blog_description: Film criticism and notes on archiving
+blog_description: working against time
 permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
@@ -145,7 +145,7 @@ pagination:
 
 related_blog_posts:
   enabled: true
-  max_related: 5
+  max_related: 3
 
 # Giscus comments (RECOMMENDED)
 # Follow instructions on https://giscus.app/ to setup for your repo to fill out the information below.
