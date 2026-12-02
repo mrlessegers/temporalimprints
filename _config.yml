@@ -140,8 +140,8 @@ permalink: /blog/:year/:title/
 lsi: false # produce an index for related posts
 
 home_banner: /assets/img/banner1.jpg
-home_banner_caption: from Philippine Labor Movement Archive
-home_banner_position: 50% 43%
+home_banner_caption: from Battling Butler (1926), dir. Buster Keaton 
+home_banner_position: 50% 34%
 
 # Pagination
 pagination:
