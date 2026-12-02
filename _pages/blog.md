@@ -50,9 +50,9 @@ pagination:
 
       <p class="ti-meta">
         {% if post.author %}{{ post.author }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}{% endif %}
-        <span class="ti-sep">/</span>
+        <span class="ti-sep">&middot;</span>
         <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%b %-d, %Y' }}</time>
-        {% if post.categories.size > 0 %}<span class="ti-sep">/</span>
+        {% if post.categories.size > 0 %}<span class="ti-sep">&middot;</span>
         {% for category in post.categories %}<a href="{{ category | slugify | prepend: '/blog/category/' | relative_url }}">{{ category }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% endif %}
       </p>
 

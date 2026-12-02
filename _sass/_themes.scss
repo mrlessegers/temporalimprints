@@ -12,7 +12,7 @@
 
 /* Fonts: Montserrat for the name, titles and byline line, Cardo italic for the
    tagline and caption. Body text stays in Verdana (no download needed). Fallbacks apply if the import ever fails. */
-@import url("https://fonts.googleapis.com/css2?family=Cardo:ital@1&family=Montserrat:wght@500;600&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Narrow&family=Cardo:ital@1&family=Montserrat:wght@500;600&display=swap");
 
 @mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
   color-scheme: $scheme;
@@ -404,6 +404,13 @@ html body table {
   margin: -3rem calc(50% - 50vw) 0;
 }
 
+/* On phones the menu bar is taller, so the banner must not slide under it */
+@media (max-width: 767.98px) {
+  .ti-banner {
+    margin-top: 0;
+  }
+}
+
 .ti-banner img {
   display: block;
   width: 100%;
@@ -460,23 +467,36 @@ html body {
 }
 
 .ti-entry .ti-meta {
-  margin: 0 0 1.5rem;
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  margin: 0 0 1.25rem;
+  font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif;
+  font-stretch: condensed;
+  font-size: 0.84375rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: none;
   color: var(--global-text-color-light);
 }
 
 .ti-entry .ti-meta .ti-sep {
-  margin: 0 0.6em;
-  opacity: 0.7;
+  margin: 0 0.3em;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.6em;
+  font-weight: 600;
+  line-height: 0;
+  vertical-align: 0.02em;
+  opacity: 0.8;
 }
 
+/* Categories keep the accent colour (gold in Blue and Dark, blue in Light) */
 .ti-entry .ti-meta a {
   color: var(--global-theme-color);
   text-decoration: none;
+}
+
+.ti-entry .ti-meta a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
 }
 
 .ti-lead {
@@ -530,11 +550,12 @@ html body article {
 
 html body .post .post-meta,
 html body .post .post-tags {
-  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: "Arial Narrow", "Archivo Narrow", "Roboto Condensed", Arial, sans-serif;
+  font-stretch: condensed;
+  font-size: 0.84375rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: none;
 }
 
 @media (max-width: 767.98px) {
