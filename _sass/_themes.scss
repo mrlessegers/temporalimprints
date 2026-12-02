@@ -1,48 +1,100 @@
 /*******************************************************************************
- * Themes — Temporal Imprints (archive / film-criticism look)
- * All original custom properties and the light/dark toggle rules are kept.
+ * Themes: Temporal Imprints v3 (minimalist, three modes)
+ *
+ * The theme's toggle button already cycles three states. They are used as:
+ *   system state (the default, no setting stored)  ->  BLUE mode
+ *   html[data-theme-setting="dark"]                ->  DARK mode
+ *   html[data-theme-setting="light"]               ->  LIGHT mode
+ * so the blue mode is what a first-time visitor sees, and the toggle button
+ * in the menu steps through Blue, Dark and Light.
  ******************************************************************************/
 @use "variables" as v;
-@use "sass:color";
 
+@mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
+  color-scheme: $scheme;
+  --global-bg-color: #{$bg};
+  --global-code-bg-color: #{$surface};
+  --global-text-color: #{$text};
+  --global-text-color-light: #{$muted};
+  --global-theme-color: #{$accent};
+  --global-hover-color: #{$accent};
+  --global-hover-text-color: #{$bg};
+  --global-footer-bg-color: #{$bg};
+  --global-footer-text-color: #{$muted};
+  --global-footer-link-color: #{$text};
+  --global-distill-app-color: #{$muted};
+  --global-divider-color: #{$line};
+  --global-card-bg-color: #{$surface};
+  --global-highlight-color: #{$accent};
+  --global-newsletter-bg-color: #{$surface};
+  --global-newsletter-text-color: #{$text};
+  --ti-edge: #{$edge};
+  --ti-link-line: #{$link-line};
+
+  @if $scheme == light {
+    --global-back-to-top-bg-color: rgba(0, 0, 0, 0.4);
+    --global-back-to-top-text-color: #ffffff;
+
+    --global-tip-block: #42b983;
+    --global-tip-block-bg: #e2f5ec;
+    --global-tip-block-text: #215d42;
+    --global-tip-block-title: #359469;
+    --global-warning-block: #e7c000;
+    --global-warning-block-bg: #fff8d8;
+    --global-warning-block-text: #6b5900;
+    --global-warning-block-title: #b29400;
+    --global-danger-block: #c00;
+    --global-danger-block-bg: #ffe0e0;
+    --global-danger-block-text: #600;
+    --global-danger-block-title: #c00;
+
+    .only-light {
+      display: block;
+    }
+
+    .only-dark {
+      display: none;
+    }
+  } @else {
+    --global-back-to-top-bg-color: rgba(255, 255, 255, 0.5);
+    --global-back-to-top-text-color: #000000;
+
+    --global-tip-block: #42b983;
+    --global-tip-block-bg: #215d42;
+    --global-tip-block-text: #beffe2;
+    --global-tip-block-title: #e2f5ec;
+    --global-warning-block: #e7c000;
+    --global-warning-block-bg: #6b5900;
+    --global-warning-block-text: #fff2af;
+    --global-warning-block-title: #fff8d8;
+    --global-danger-block: #c00;
+    --global-danger-block-bg: #600;
+    --global-danger-block-text: #ffb9b9;
+    --global-danger-block-title: #ffe0e0;
+
+    .only-light {
+      display: none;
+    }
+
+    .only-dark {
+      display: block;
+    }
+  }
+}
+
+/* BLUE (default): the system state of the toggle */
 :root {
-  color-scheme: light;
-  --global-bg-color: #{v.$paper-color};
-  --global-code-bg-color: #{v.$code-bg-color-light};
-  --global-text-color: #{v.$ink-color};
-  --global-text-color-light: #{v.$muted-color};
-  --global-theme-color: #{v.$accent-color};
-  --global-hover-color: #{v.$accent-color};
-  --global-hover-text-color: #{v.$paper-color};
-  --global-footer-bg-color: #{v.$grey-color-dark};
-  --global-footer-text-color: #{v.$grey-color-light};
-  --global-footer-link-color: #{v.$white-color};
-  --global-distill-app-color: #{v.$muted-color};
-  --global-divider-color: rgba(29, 26, 22, 0.18);
-  --global-card-bg-color: #fbf8f1;
-  --global-highlight-color: #{v.$red-color-dark};
-  --global-back-to-top-bg-color: rgba(
-    #{color.channel(v.$black-color, "red", v.$space: rgb)},
-    #{color.channel(v.$black-color, "green", v.$space: rgb)},
-    #{color.channel(v.$black-color, "blue", v.$space: rgb)},
-    0.4
+  @include mode(
+    dark,
+    v.$mode-blue-bg,
+    v.$mode-blue-surface,
+    v.$mode-blue-text,
+    v.$mode-blue-muted,
+    v.$mode-blue-accent,
+    v.$mode-blue-line,
+    v.$mode-blue-edge,
+    v.$mode-blue-link-line
   );
-  --global-back-to-top-text-color: #{v.$white-color};
-  --global-newsletter-bg-color: #{v.$paper-color};
-  --global-newsletter-text-color: #{v.$ink-color};
-
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #e2f5ec;
-  --global-tip-block-text: #215d42;
-  --global-tip-block-title: #359469;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #fff8d8;
-  --global-warning-block-text: #6b5900;
-  --global-warning-block-title: #b29400;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #ffe0e0;
-  --global-danger-block-text: #600;
-  --global-danger-block-title: #c00;
 
   #light-toggle-system {
     display: inline-block;
@@ -53,14 +105,6 @@
   }
 
   #light-toggle-light {
-    display: none;
-  }
-
-  .only-light {
-    display: block;
-  }
-
-  .only-dark {
     display: none;
   }
 
@@ -75,54 +119,20 @@
   }
 }
 
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --global-bg-color: #{v.$dark-paper-color};
-  --global-code-bg-color: #{v.$code-bg-color-dark};
-  --global-text-color: #{v.$dark-ink-color};
-  --global-text-color-light: #{v.$dark-muted-color};
-  --global-theme-color: #{v.$dark-accent-color};
-  --global-hover-color: #{v.$dark-accent-color};
-  --global-hover-text-color: #{v.$dark-paper-color};
-  --global-footer-bg-color: #{v.$grey-color-light};
-  --global-footer-text-color: #{v.$grey-color-dark};
-  --global-footer-link-color: #{v.$black-color};
-  --global-distill-app-color: #{v.$dark-muted-color};
-  --global-divider-color: #3a352b;
-  --global-card-bg-color: #{v.$grey-900};
-  --global-back-to-top-bg-color: rgba(
-    #{color.channel(v.$white-color, "red", v.$space: rgb)},
-    #{color.channel(v.$white-color, "green", v.$space: rgb)},
-    #{color.channel(v.$white-color, "blue", v.$space: rgb)},
-    0.5
-  );
-  --global-back-to-top-text-color: #{v.$black-color};
-  --global-newsletter-bg-color: #{v.$grey-color-light};
-  --global-newsletter-text-color: #{v.$grey-color-dark};
-
-  --global-tip-block: #42b983;
-  --global-tip-block-bg: #215d42;
-  --global-tip-block-text: #beffe2;
-  --global-tip-block-title: #e2f5ec;
-  --global-warning-block: #e7c000;
-  --global-warning-block-bg: #6b5900;
-  --global-warning-block-text: #fff2af;
-  --global-warning-block-title: #fff8d8;
-  --global-danger-block: #c00;
-  --global-danger-block-bg: #600;
-  --global-danger-block-text: #ffb9b9;
-  --global-danger-block-title: #ffe0e0;
-
-  .only-light {
-    display: none;
-  }
-
-  .only-dark {
-    display: block;
-  }
-}
-
+/* DARK */
 html[data-theme-setting="dark"] {
+  @include mode(
+    dark,
+    v.$mode-dark-bg,
+    v.$mode-dark-surface,
+    v.$mode-dark-text,
+    v.$mode-dark-muted,
+    v.$mode-dark-accent,
+    v.$mode-dark-line,
+    v.$mode-dark-edge,
+    v.$mode-dark-link-line
+  );
+
   #light-toggle-system {
     display: none;
   }
@@ -141,7 +151,20 @@ html[data-theme-setting="dark"] {
   }
 }
 
+/* LIGHT */
 html[data-theme-setting="light"] {
+  @include mode(
+    light,
+    v.$mode-light-bg,
+    v.$mode-light-surface,
+    v.$mode-light-text,
+    v.$mode-light-muted,
+    v.$mode-light-accent,
+    v.$mode-light-line,
+    v.$mode-light-edge,
+    v.$mode-light-link-line
+  );
+
   #light-toggle-system {
     display: none;
   }
@@ -153,8 +176,14 @@ html[data-theme-setting="light"] {
   #light-toggle-light {
     display: inline-block;
   }
+
+  #back-to-top {
+    color: var(--global-back-to-top-text-color);
+    background: var(--global-back-to-top-bg-color);
+  }
 }
 
+/* The toggle icon: the half sun/half moon now stands for Blue mode, so it is blue */
 .fa-half-sun-moon {
   position: relative;
   display: inline-block;
@@ -187,14 +216,14 @@ html[data-theme-setting="light"] {
 /* Left half: MOON */
 .fa-half-sun-moon::before {
   content: "\f111";
-  color: var(--global-text-color);
+  color: #6f9bff;
   clip-path: polygon(0 0, calc(50% - 0.5px) 0, calc(50% - 0.5px) 100%, 0 100%);
 }
 
 /* Right half: SUN */
 .fa-half-sun-moon::after {
   content: "\f185";
-  color: var(--global-text-color);
+  color: #6f9bff;
   clip-path: polygon(calc(50% + 0.5px) 0, 100% 0, 100% 100%, calc(50% + 0.5px) 100%);
   right: -1.5px; /* slight overflow to avoid right-edge clipping */
   transform: translateX(-1px); /* visually re-center the sun half */
@@ -209,60 +238,81 @@ html[data-theme-setting="light"] {
 }
 
 /*******************************************************************************
- * Typography and reading experience (new)
- * Selectors are deliberately plain-element so they work without knowing the
- * gem's markup. "html body" raises specificity over the gem's base rules.
+ * Typography and reading experience
+ * Plain-element selectors so they work without knowing the gem's markup.
+ * "html body" raises specificity over the gem's base rules.
  ******************************************************************************/
 
 html body {
-  font-family: v.$serif-font;
-  font-size: 1.0625rem;
-  line-height: 1.75;
+  font-family: v.$body-font;
+  font-size: 0.8125rem;
+  line-height: 1.55;
   font-kerning: normal;
   text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* Headings in Verdana bold, like the article text */
 html body h1,
 html body h2,
 html body h3,
 html body h4,
 html body h5,
 html body h6 {
-  font-family: v.$serif-font;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-family: v.$body-font;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
 }
 
-/* Interface text (navigation, footer, metadata) in a quiet sans-serif */
+/* Interface text (menu, footer, tables) in a small, muted sans-serif */
 html body nav,
 html body footer {
   font-family: v.$sans-font;
 }
 
 html body nav a {
-  font-size: 0.8125rem;
-  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  color: var(--global-text-color-light);
 }
 
-/* Long-form text: underlined links that read as links, not buttons */
+/* The site name in the menu: the one typewriter touch */
+html body nav a.navbar-brand {
+  font-family: v.$mono-font;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--global-text-color);
+}
+
+html body nav a:hover,
+html body nav a.active,
+html body nav .active > a {
+  color: var(--global-theme-color);
+}
+
+/* Links inside writing: accent colour, hairline underline */
 html body article a {
+  color: var(--global-theme-color);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+  text-decoration-color: var(--ti-link-line);
+  text-underline-offset: 0.22em;
 }
 
 html body article a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--global-theme-color);
 }
 
-/* Pull quotes and epigraphs, as in a critic's column or finding aid */
+/* Quoted passages: set apart by a hairline, not a heavy bar */
 html body blockquote {
   font-style: italic;
-  border-left: 3px solid var(--global-theme-color);
-  padding: 0.25rem 0 0.25rem 1.25rem;
-  margin: 1.75rem 0;
+  border-left: 1px solid var(--global-text-color-light);
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  margin: 2rem 0;
   color: var(--global-text-color);
   background: transparent;
 }
@@ -271,12 +321,25 @@ html body blockquote p:last-child {
   margin-bottom: 0;
 }
 
-/* Section breaks drawn like film-strip perforations */
+/* Section breaks: a single hairline */
 html body hr {
   border: 0;
-  border-top: 3px dotted var(--global-divider-color);
-  margin: 2.5rem 0;
+  border-top: 1px solid var(--global-divider-color);
+  margin: 3rem 0;
   opacity: 1;
+}
+
+/* Film stills: full width, no rounding, a faint edge so dark frames stay visible */
+html body article img {
+  border-radius: 0;
+  outline: 1px solid var(--ti-edge);
+}
+
+html body figcaption,
+html body .caption {
+  font-family: v.$sans-font;
+  font-size: 0.8125rem;
+  color: var(--global-text-color-light);
 }
 
 html body ::selection {
@@ -287,4 +350,104 @@ html body ::selection {
 html body table {
   font-family: v.$sans-font;
   font-size: 0.95rem;
+}
+
+/*******************************************************************************
+ * Front page: the list of full-text entries (used by _pages/blog.md)
+ ******************************************************************************/
+
+.ti-masthead {
+  padding: 1rem 0 2.5rem;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+/* The blog name: the one typewriter touch */
+.ti-masthead h1 {
+  font-family: v.$mono-font;
+  font-size: 1.5rem;
+  margin: 0;
+}
+
+.ti-masthead p {
+  margin: 0.5rem 0 0;
+  color: var(--global-text-color-light);
+  font-style: italic;
+}
+
+.ti-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ti-entry {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.ti-entry h2 {
+  font-family: v.$body-font;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin: 0 0 0.35rem;
+}
+
+.ti-entry h2 a {
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.ti-entry h2 a:hover {
+  color: var(--global-theme-color);
+}
+
+.ti-entry time {
+  display: block;
+  font-family: v.$body-font;
+  font-size: 0.75rem;
+  color: var(--global-text-color-light);
+}
+
+.ti-entry .ti-filed {
+  margin: 0 0 1.25rem;
+  font-family: v.$body-font;
+  font-size: 0.75rem;
+  color: var(--global-text-color-light);
+}
+
+.ti-entry .ti-filed a {
+  color: var(--global-theme-color);
+  text-decoration: none;
+}
+
+.ti-lead {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 1.5rem;
+  border-radius: 0;
+  outline: 1px solid var(--ti-edge);
+}
+
+.ti-body {
+  font-family: v.$body-font;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.ti-body p {
+  margin: 0 0 1em;
+}
+
+.ti-body h3,
+.ti-body h4 {
+  font-size: 0.9375rem;
+  margin: 1.75em 0 0.5em;
+}
+
+.ti-body img {
+  max-width: 100%;
+  height: auto;
 }

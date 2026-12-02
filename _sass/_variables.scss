@@ -1,8 +1,9 @@
 /*******************************************************************************
  * Variables used throughout the theme.
- * Temporal Imprints — archive / film-criticism palette.
- * Every variable from the original file is kept (the theme gem reads them);
- * only values changed, and the "Archive palette" and "Typography" blocks are new.
+ * Temporal Imprints v3: minimalist, writing first, three colour modes
+ * (Blue, Dark, Light). Every variable from the original file is kept (the
+ * theme gem reads them); only values changed, and the "Modes" and
+ * "Typography" blocks are new.
  ******************************************************************************/
 
 @use "sass:color";
@@ -26,32 +27,57 @@ $pink-color: #f92080 !default;
 $pink-color-light: #ffdddd !default;
 $yellow-color: #efcc00 !default;
 
-// Warm neutrals (original greys, shifted toward paper and ink)
-$grey-color: #828282 !default;
-$grey-color-light: #e4dccb;
-$grey-color-dark: #1a1814;
-$grey-900: #25221c;
+// Neutrals (original names kept; values shifted to the Blue mode)
+$grey-color: #93a3c0 !default;
+$grey-color-light: #dbe4f5;
+$grey-color-dark: #0b1730;
+$grey-900: #11213f;
 
 $white-color: #ffffff !default;
 $black-color: #000000 !default;
 
-// Archive palette (new)
-$paper-color: #f6f1e7 !default; // page background, light mode
-$ink-color: #1d1a16 !default; // body text, light mode
-$muted-color: #5f574b !default; // secondary text, light mode (about 6:1 on paper)
-$accent-color: #8c2f1b !default; // oxblood / leader-tape red, light mode links
-$dark-paper-color: #15130f !default; // page background, dark mode
-$dark-ink-color: #e8e0d0 !default; // body text, dark mode
-$dark-muted-color: #a89f8d !default; // secondary text, dark mode
-$dark-accent-color: #d9a441 !default; // projector-lamp amber, dark mode links
+// Modes (new). Blue is the default look; Dark and Light are the other two
+// positions of the theme's existing light/dark toggle.
+//
+// Blue: deep navy ground, soft blue-white text, amber accent
+$mode-blue-bg: #0b1730 !default;
+$mode-blue-surface: #11213f !default;
+$mode-blue-text: #dbe4f5 !default; // about 13:1 on the ground
+$mode-blue-muted: #93a3c0 !default; // about 7:1
+$mode-blue-accent: #e3c38a !default;
+$mode-blue-line: rgba(190, 210, 255, 0.16) !default;
+$mode-blue-edge: rgba(190, 210, 255, 0.1) !default;
+$mode-blue-link-line: rgba(227, 195, 138, 0.45) !default;
+
+// Dark: near-black ground, neutral grey text, amber accent
+$mode-dark-bg: #050505 !default;
+$mode-dark-surface: #111111 !default;
+$mode-dark-text: #d6d6d6 !default; // about 14:1
+$mode-dark-muted: #8c8c8c !default; // about 6:1
+$mode-dark-accent: #e3c38a !default;
+$mode-dark-line: rgba(255, 255, 255, 0.14) !default;
+$mode-dark-edge: rgba(255, 255, 255, 0.1) !default;
+$mode-dark-link-line: rgba(227, 195, 138, 0.45) !default;
+
+// Light: white page, near-black text, blue accent
+$mode-light-bg: #ffffff !default;
+$mode-light-surface: #f2f2ee !default;
+$mode-light-text: #1a1a1a !default; // about 17:1
+$mode-light-muted: #595959 !default; // about 7:1
+$mode-light-accent: #1d4f91 !default; // about 8:1
+$mode-light-line: rgba(0, 0, 0, 0.14) !default;
+$mode-light-edge: rgba(0, 0, 0, 0.12) !default;
+$mode-light-link-line: rgba(29, 79, 145, 0.4) !default;
 
 // Theme colors
-$code-bg-color-light: rgba($accent-color, 0.06);
-$code-bg-color-dark: #26221b !default;
+$code-bg-color-light: $mode-light-surface;
+$code-bg-color-dark: $mode-dark-surface !default;
 
 // Typography (system stacks only: no webfont requests, no changes to <head>)
 $serif-font: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif !default;
 $sans-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !default;
+$body-font: Verdana, Geneva, "DejaVu Sans", sans-serif !default;
+$mono-font: "Courier New", Courier, "Liberation Mono", "Nimbus Mono PS", monospace !default;
 
 // Font awesome location
 $fa-font-path: "../webfonts";
