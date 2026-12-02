@@ -53,7 +53,10 @@ pagination:
       </p>
 
       {% if post.thumbnail %}
-      <img class="ti-lead{% if post.thumbnail_size %} ti-lead--{{ post.thumbnail_size }}{% endif %}" src="{{ post.thumbnail | relative_url }}" alt="{{ post.title }}" loading="lazy">
+      <figure class="ti-lead{% if post.thumbnail_size %} ti-lead--{{ post.thumbnail_size }}{% endif %}">
+        <img src="{{ post.thumbnail | relative_url }}" alt="{{ post.thumbnail_caption | default: post.title | strip_html | escape }}" loading="lazy">
+        {% if post.thumbnail_caption %}<figcaption>{{ post.thumbnail_caption | markdownify | remove: '<p>' | remove: '</p>' | strip }}</figcaption>{% endif %}
+      </figure>
       {% endif %}
 
       <div class="ti-body">

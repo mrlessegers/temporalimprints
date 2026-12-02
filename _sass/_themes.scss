@@ -504,10 +504,36 @@ html body {
 .ti-lead {
   display: block;
   width: 100%;
-  height: auto;
   margin: 0 0 1.25rem;
+}
+
+.ti-lead img {
+  display: block;
+  width: 100%;
+  height: auto;
   border-radius: 0;
   outline: 1px solid var(--ti-edge);
+}
+
+/* Optional caption (thumbnail_caption in the post header) */
+.ti-lead figcaption {
+  margin-top: 0.4rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--global-text-color-light);
+}
+
+.ti-lead figcaption em,
+.ti-lead figcaption i {
+  font-style: normal;
+}
+
+/* On wide images the caption sits at the right edge, under the image */
+.ti-lead--wide figcaption {
+  padding: 0 1rem;
+  text-align: right;
 }
 
 .ti-lead--wide {
