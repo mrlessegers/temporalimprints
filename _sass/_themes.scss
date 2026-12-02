@@ -623,3 +623,81 @@ html body .social .contact-icons a:hover {
 html body .social .contact-note {
   display: none;
 }
+
+/*******************************************************************************
+ * Category and archive pages (/blog/category/...)
+ * Scoped to the header that sits directly before article.archive.
+ ******************************************************************************/
+
+/* Heading: plain category name, no tag icon */
+html body .post-header:has(+ article.archive) .post-title {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.25rem;
+}
+
+html body .post-header:has(+ article.archive) .post-title i {
+  display: none;
+}
+
+html body .post-header:has(+ article.archive) .post-description {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+  margin: 0 0 2rem;
+}
+
+/* The list: readable dates in every mode, one quiet row per post */
+html body article.archive .table {
+  color: var(--global-text-color);
+  background: transparent;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--global-text-color);
+}
+
+html body article.archive .table th,
+html body article.archive .table td {
+  background: transparent;
+  border: 0;
+  padding: 0.6rem 0;
+  vertical-align: baseline;
+}
+
+html body article.archive .table th {
+  width: 9rem;
+  padding-right: 1.5rem;
+  white-space: nowrap;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+html body article.archive .table td a.post-link {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+html body article.archive .table td a.post-link:hover {
+  color: var(--global-theme-color);
+}
+
+@media (max-width: 575.98px) {
+  html body article.archive .table th {
+    width: auto;
+    display: block;
+    padding: 0.6rem 0 0;
+  }
+  html body article.archive .table td {
+    display: block;
+    padding-top: 0.15rem;
+  }
+}
