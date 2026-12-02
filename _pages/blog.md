@@ -22,6 +22,13 @@ pagination:
     <h1>{{ site.blog_name }}</h1>
   </header>
 
+  {% if site.home_banner and paginator.page == 1 %}
+  <figure class="ti-banner">
+    <img src="{{ site.home_banner | relative_url }}" alt="{{ site.home_banner_caption | escape }}" style="object-position: {{ site.home_banner_position | default: '50% 25%' }}">
+    {% if site.home_banner_caption %}<figcaption>{{ site.home_banner_caption }}</figcaption>{% endif %}
+  </figure>
+  {% endif %}
+
   <div class="ti-list">
     {% if page.pagination.enabled %}
       {% assign postlist = paginator.posts %}
