@@ -2,33 +2,39 @@
 layout: about
 title: about
 permalink: /
-subtitle: <a href='#'>Affiliations</a>. Address. Contacts. Motto. Etc.
+subtitle: University Researcher, <a href="https://film.upd.edu.ph/" target="_blank" rel="noopener">UP Film Institute</a> · Film critic · Archivist
 
 profile:
   align: right
-  image: prof_pic.jpg
-  image_circular: false # crops the image to make it circular
+  image: prof_pic.jpg # replace assets/img/prof_pic.jpg with your own photo
+  image_circular: false
   more_info: >
-    <p>555 your office number</p>
-    <p>123 your address street</p>
-    <p>Your City, State 12345</p>
+    <p>UP Film Institute Film Archives and Library</p>
+    <p>University of the Philippines Diliman</p>
+    <p>Quezon City, Philippines</p>
 
-selected_papers: true # includes a list of papers marked as "selected={true}"
-social: true # includes social icons at the bottom of the page
+selected_papers: false # no publications list on the homepage
+social: true
 
 announcements:
-  enabled: true # includes a list of news items
-  scrollable: true # adds a vertical scroll bar if there are more than 3 news items
-  limit: 5 # leave blank to include all the news in the `_news` folder
+  enabled: false # the template's sample news items are not shown
 
 latest_posts:
   enabled: true
-  scrollable: true # adds a vertical scroll bar if there are more than 3 new posts items
-  limit: 3 # leave blank to include all the blog posts
+  scrollable: false
+  limit: 5
 ---
 
-Write your biography here. Tell the world about yourself. Link to your favorite [subreddit](https://www.reddit.com). You can put a picture in, too. The code is already in, just name your picture `prof_pic.jpg` and put it in the `img/` folder.
+I am a university researcher at the University of the Philippines Film Institute, where I support collections management at the UPFI Film Archives and Library. I write film criticism on Philippine cinema and media, and I was a 2024 ArtsEquator Fellow.
 
-Put your address / P.O. box / other info right below your picture. You can also disable any of these elements by editing `profile` property of the YAML header of your `_pages/about.md`. Edit `_bibliography/papers.bib` and Jekyll will render your [publications page](/al-folio/publications/) automatically.
+My work sits between the archive and the screen. I am interested in **memory, technics, archives and social movements**: how films, photographs and recordings are made, kept, lost and recovered, and what that means for how a society remembers itself. I also volunteer with the Philippine Labor Movement Archive, helping with its photographic and audiovisual collections.
 
-Link to your social media connections, too. This theme is set up to use [Font Awesome icons](https://fontawesome.com/) and [Academicons](https://jpswalsh.github.io/academicons/), like the ones below. Add your Facebook, Twitter, LinkedIn, Google Scholar, or just disable all of them.
+I hold an MA in Media Studies (Film) from UPFI (2023) and a BS in Chemical Engineering from UP Diliman (2011), which is part of why I tend to think about film as a physical, perishable material as well as a text.
+
+## What you will find here
+
+- **Film criticism**: reviews and essays on Philippine cinema and media.
+- **Archiving**: notes on preservation, collections work and community and movement archives.
+- **Books**: what I am reading, in [the bookshelf](/books/).
+
+I also keep two older blogs: [Temporal Imprints](https://temporalimprints.wordpress.com) (film and archiving) and [Asi Burn the Books](https://asiburnthebooks.wordpress.com) (books).
