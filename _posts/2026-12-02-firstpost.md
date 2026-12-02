@@ -3,6 +3,7 @@ layout: post
 title: "First post: death to imperialism!"
 date: 2026-12-02
 thumbnail: /assets/img/vivresavie.png
+thumbnail_size: wide
 categories: essays
 ---
 I've been thinking... with all that's going on for the past few months, and my disinterestedness with all things cinema [except for some moments like watching *Hope* (2026)], and the burning desire to be revolutionary, the only way for things to get better on a personal level is for US imperialism to die. 
