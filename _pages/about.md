@@ -6,14 +6,6 @@ nav: true
 nav_order: 2
 subtitle: University Researcher, UP Film Institute. Film critic. Archivist.
 
-profile:
-  align: right
-  image: prof_pic.jpg # replace assets/img/prof_pic.jpg with your own photo, or delete this line
-  image_circular: false
-  more_info: >
-    <p>UP Film Institute Film Archives and Library</p>
-    <p>University of the Philippines Diliman</p>
-
 selected_papers: false
 social: true
 
@@ -28,4 +20,4 @@ I am a university researcher at the University of the Philippines Film Institute
 
 My work sits between the archive and the screen: memory, technics, archives and social movements. I also volunteer with the Philippine Labor Movement Archive, helping with its photographic and audiovisual collections. I hold an MA in Media Studies (Film) from UPFI (2023) and a BS in Chemical Engineering from UP Diliman (2011).
 
-Older writing lives at [Temporal Imprints](https://temporalimprints.wordpress.com) (film and archiving) and [Asi Burn the Books](https://asiburnthebooks.wordpress.com) (books).
+Older writing lives at [Temporal Imprints](https://temporalimprints.wordpress.com) (film and archiving) and [As I Burn the Books](https://asiburnthebooks.wordpress.com) (books).
