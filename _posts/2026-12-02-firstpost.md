@@ -3,6 +3,7 @@ layout: post
 title: "First post: death to imperialism!"
 date: 2026-12-02
 thumbnail: /assets/img/vivresavie.png
+thumbnail_caption: "*Vivre sa vie* (1962), dir. Jean-Luc Godard"
 thumbnail_size: wide
 categories: essays
 ---
