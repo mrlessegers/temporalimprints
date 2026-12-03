@@ -1,0 +1,875 @@
+/*******************************************************************************
+ * Themes: Temporal Imprints v3 (minimalist, three modes)
+ *
+ * The theme's toggle button already cycles three states. They are used as:
+ *   system state (the default, no setting stored)  ->  BLUE mode
+ *   html[data-theme-setting="dark"]                ->  DARK mode
+ *   html[data-theme-setting="light"]               ->  LIGHT mode
+ * so the blue mode is what a first-time visitor sees, and the toggle button
+ * in the menu steps through Blue, Dark and Light.
+ ******************************************************************************/
+@use "variables" as v;
+
+/* Fonts: Montserrat for the name, titles and byline line, Cardo italic for the
+   tagline and caption. Body text stays in Verdana (no download needed). Fallbacks apply if the import ever fails. */
+@import url("https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@500;600&display=swap");
+
+@mixin mode($scheme, $bg, $surface, $text, $muted, $accent, $line, $edge, $link-line) {
+  color-scheme: $scheme;
+  --global-bg-color: #{$bg};
+  --global-code-bg-color: #{$surface};
+  --global-text-color: #{$text};
+  --global-text-color-light: #{$muted};
+  --global-theme-color: #{$accent};
+  --global-hover-color: #{$accent};
+  --global-hover-text-color: #{$bg};
+  --global-footer-bg-color: #{$bg};
+  --global-footer-text-color: #{$muted};
+  --global-footer-link-color: #{$text};
+  --global-distill-app-color: #{$muted};
+  --global-divider-color: #{$line};
+  --global-card-bg-color: #{$surface};
+  --global-highlight-color: #{$accent};
+  --global-newsletter-bg-color: #{$surface};
+  --global-newsletter-text-color: #{$text};
+  --ti-edge: #{$edge};
+  --ti-link-line: #{$link-line};
+
+  @if $scheme == light {
+    --global-back-to-top-bg-color: rgba(0, 0, 0, 0.4);
+    --global-back-to-top-text-color: #ffffff;
+
+    --global-tip-block: #42b983;
+    --global-tip-block-bg: #e2f5ec;
+    --global-tip-block-text: #215d42;
+    --global-tip-block-title: #359469;
+    --global-warning-block: #e7c000;
+    --global-warning-block-bg: #fff8d8;
+    --global-warning-block-text: #6b5900;
+    --global-warning-block-title: #b29400;
+    --global-danger-block: #c00;
+    --global-danger-block-bg: #ffe0e0;
+    --global-danger-block-text: #600;
+    --global-danger-block-title: #c00;
+
+    .only-light {
+      display: block;
+    }
+
+    .only-dark {
+      display: none;
+    }
+  } @else {
+    --global-back-to-top-bg-color: rgba(255, 255, 255, 0.5);
+    --global-back-to-top-text-color: #000000;
+
+    --global-tip-block: #42b983;
+    --global-tip-block-bg: #215d42;
+    --global-tip-block-text: #beffe2;
+    --global-tip-block-title: #e2f5ec;
+    --global-warning-block: #e7c000;
+    --global-warning-block-bg: #6b5900;
+    --global-warning-block-text: #fff2af;
+    --global-warning-block-title: #fff8d8;
+    --global-danger-block: #c00;
+    --global-danger-block-bg: #600;
+    --global-danger-block-text: #ffb9b9;
+    --global-danger-block-title: #ffe0e0;
+
+    .only-light {
+      display: none;
+    }
+
+    .only-dark {
+      display: block;
+    }
+  }
+}
+
+/* BLUE (default): the system state of the toggle */
+:root {
+  @include mode(
+    dark,
+    v.$mode-blue-bg,
+    v.$mode-blue-surface,
+    v.$mode-blue-text,
+    v.$mode-blue-muted,
+    v.$mode-blue-accent,
+    v.$mode-blue-line,
+    v.$mode-blue-edge,
+    v.$mode-blue-link-line
+  );
+
+  #light-toggle-system {
+    display: inline-block;
+  }
+
+  #light-toggle-dark {
+    display: none;
+  }
+
+  #light-toggle-light {
+    display: none;
+  }
+
+  #back-to-top {
+    color: var(--global-back-to-top-text-color);
+    background: var(--global-back-to-top-bg-color);
+    bottom: v.$back-to-top-bottom;
+    right: v.$back-to-top-right;
+    height: v.$back-to-top-height;
+    width: v.$back-to-top-width;
+    z-index: v.$back-to-top-z-index;
+  }
+}
+
+/* DARK */
+html[data-theme-setting="dark"] {
+  @include mode(
+    dark,
+    v.$mode-dark-bg,
+    v.$mode-dark-surface,
+    v.$mode-dark-text,
+    v.$mode-dark-muted,
+    v.$mode-dark-accent,
+    v.$mode-dark-line,
+    v.$mode-dark-edge,
+    v.$mode-dark-link-line
+  );
+
+  #light-toggle-system {
+    display: none;
+  }
+
+  #light-toggle-dark {
+    display: inline-block;
+  }
+
+  #light-toggle-light {
+    display: none;
+  }
+
+  #back-to-top {
+    color: var(--global-back-to-top-text-color);
+    background: var(--global-back-to-top-bg-color);
+  }
+}
+
+/* LIGHT */
+html[data-theme-setting="light"] {
+  @include mode(
+    light,
+    v.$mode-light-bg,
+    v.$mode-light-surface,
+    v.$mode-light-text,
+    v.$mode-light-muted,
+    v.$mode-light-accent,
+    v.$mode-light-line,
+    v.$mode-light-edge,
+    v.$mode-light-link-line
+  );
+
+  #light-toggle-system {
+    display: none;
+  }
+
+  #light-toggle-dark {
+    display: none;
+  }
+
+  #light-toggle-light {
+    display: inline-block;
+  }
+
+  #back-to-top {
+    color: var(--global-back-to-top-text-color);
+    background: var(--global-back-to-top-bg-color);
+  }
+}
+
+/* The toggle icon: the half sun/half moon now stands for Blue mode, so it is blue */
+.fa-half-sun-moon {
+  position: relative;
+  display: inline-block;
+
+  --fa-font: var(--fa-font-solid);
+  speak: none;
+  font-style: normal;
+  font-variant: normal;
+  text-rendering: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  width: 1em;
+  height: 1em;
+}
+
+.fa-half-sun-moon::before,
+.fa-half-sun-moon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  top: -0.5px;
+  bottom: -0.5px;
+  text-align: center;
+  line-height: 1em;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  font: var(--fa-font);
+}
+
+/* Left half: MOON */
+.fa-half-sun-moon::before {
+  content: "\f111";
+  color: #6f9bff;
+  clip-path: polygon(0 0, calc(50% - 0.5px) 0, calc(50% - 0.5px) 100%, 0 100%);
+}
+
+/* Right half: SUN */
+.fa-half-sun-moon::after {
+  content: "\f185";
+  color: #6f9bff;
+  clip-path: polygon(calc(50% + 0.5px) 0, 100% 0, 100% 100%, calc(50% + 0.5px) 100%);
+  right: -1.5px; /* slight overflow to avoid right-edge clipping */
+  transform: translateX(-1px); /* visually re-center the sun half */
+}
+
+#light-toggle:hover .fa-half-sun-moon::before {
+  color: var(--global-theme-color);
+}
+
+#light-toggle:hover .fa-half-sun-moon::after {
+  color: var(--global-theme-color);
+}
+
+/*******************************************************************************
+ * Typography and reading experience
+ * Plain-element selectors so they work without knowing the gem's markup.
+ * "html body" raises specificity over the gem's base rules.
+ ******************************************************************************/
+
+html body {
+  font-family: v.$body-font;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings in Verdana bold, like the article text */
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body h5,
+html body h6 {
+  font-family: v.$body-font;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+/* Interface text (menu, footer, tables) in a small, muted sans-serif */
+html body nav,
+html body footer {
+  font-family: v.$sans-font;
+}
+
+html body nav a {
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+/* Header, one line: TEMPORAL IMPRINTS / working against time */
+html body nav a.navbar-brand {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--global-text-color);
+}
+
+html body nav a.navbar-brand::after {
+  content: "\2002/\2002 working against time";
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: var(--global-text-color-light);
+}
+
+/* On phones keep only the name so the menu does not wrap */
+@media (max-width: 767.98px) {
+  html body nav a.navbar-brand {
+    letter-spacing: 0.2em;
+  }
+  html body nav a.navbar-brand::after {
+    content: none;
+  }
+}
+
+html body nav a:hover,
+html body nav a.active,
+html body nav .active > a {
+  color: var(--global-theme-color);
+}
+
+/* Links inside writing: accent colour, hairline underline */
+html body article a {
+  color: var(--global-theme-color);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--ti-link-line);
+  text-underline-offset: 0.22em;
+}
+
+html body article a:hover {
+  text-decoration-color: var(--global-theme-color);
+}
+
+/* Quoted passages: set apart by a hairline, not a heavy bar */
+html body blockquote {
+  font-style: italic;
+  border-left: 1px solid var(--global-text-color-light);
+  padding: 0.25rem 0 0.25rem 1.5rem;
+  margin: 2rem 0;
+  color: var(--global-text-color);
+  background: transparent;
+}
+
+html body blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Section breaks: a single hairline */
+html body hr {
+  border: 0;
+  border-top: 1px solid var(--global-divider-color);
+  margin: 3rem 0;
+  opacity: 1;
+}
+
+/* Film stills: full width, no rounding, a faint edge so dark frames stay visible */
+html body article img {
+  border-radius: 0;
+  outline: 1px solid var(--ti-edge);
+}
+
+html body figcaption,
+html body .caption {
+  font-family: v.$sans-font;
+  font-size: 0.8125rem;
+  color: var(--global-text-color-light);
+}
+
+html body ::selection {
+  background: var(--global-theme-color);
+  color: var(--global-bg-color);
+}
+
+html body table {
+  font-family: v.$sans-font;
+  font-size: 0.95rem;
+}
+
+/*******************************************************************************
+ * Front page: the list of full-text entries (used by _pages/blog.md)
+ ******************************************************************************/
+
+/* The visible title now lives in the menu; the page keeps a hidden h1 */
+.ti-masthead {
+  padding: 0;
+  border: 0;
+}
+
+.ti-masthead h1 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Fixed still under the header, edge to edge (home_banner in _config.yml).
+   If a thin gap shows between the menu and the image, change the -3rem. */
+.ti-banner {
+  position: relative;
+  margin: -3rem calc(50% - 50vw) 0;
+}
+
+/* On phones the menu bar is taller, so the banner must not slide under it */
+@media (max-width: 767.98px) {
+  .ti-banner {
+    margin-top: 0;
+  }
+}
+
+.ti-banner img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4.5 / 1;
+  min-height: 9rem;
+  max-height: 20rem;
+  object-fit: cover;
+}
+
+.ti-banner figcaption {
+  position: absolute;
+  right: 1rem;
+  bottom: 0.5rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* The full-width image must not create a sideways scrollbar */
+html body {
+  overflow-x: clip;
+}
+
+.ti-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ti-entry {
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+/* Post heading: bold Cardo title, tight italic Cardo byline */
+.ti-entry h2,
+.ti-entry .ti-title {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1.4375rem;
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  margin: 0 0 0.15rem;
+}
+
+.ti-entry h2 a {
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.ti-entry h2 a:hover {
+  color: var(--global-theme-color);
+}
+
+.ti-entry .ti-meta {
+  margin: 0 0 0.85rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--global-text-color-light);
+}
+
+.ti-entry .ti-meta .ti-sep {
+  margin: 0 0.3em;
+  font-style: normal;
+  font-size: 1.1em;
+  line-height: 0;
+  vertical-align: -0.04em;
+  opacity: 0.8;
+}
+
+/* Categories keep the accent colour (gold in Blue and Dark, blue in Light) */
+.ti-entry .ti-meta a {
+  color: var(--global-theme-color);
+  text-decoration: none;
+}
+
+.ti-entry .ti-meta a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Lead image (thumbnail). Size per post with thumbnail_size in the post header:
+   full (default), wide, left or right. */
+.ti-lead {
+  display: block;
+  width: 100%;
+  margin: 0 0 1.25rem;
+}
+
+.ti-lead img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  outline: 1px solid var(--ti-edge);
+}
+
+/* Optional caption (thumbnail_caption in the post header) */
+.ti-lead figcaption {
+  margin-top: 0.4rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--global-text-color-light);
+}
+
+.ti-lead figcaption em,
+.ti-lead figcaption i {
+  font-style: normal;
+}
+
+/* On wide images the caption sits at the right edge, under the image */
+.ti-lead--wide figcaption {
+  padding: 0 1rem;
+  text-align: right;
+}
+
+.ti-lead--wide {
+  position: relative;
+  left: 50%;
+  width: min(100vw, 72rem);
+  max-width: none;
+  transform: translateX(-50%);
+}
+
+.ti-lead--left,
+.ti-lead--right {
+  width: 45%;
+  margin-bottom: 0.75rem;
+}
+
+.ti-lead--left {
+  float: left;
+  margin-right: 1.5rem;
+}
+
+.ti-lead--right {
+  float: right;
+  margin-left: 1.5rem;
+}
+
+.ti-entry::after,
+.ti-body::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.ti-body {
+  font-family: v.$body-font;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.ti-body p {
+  margin: 0 0 1em;
+}
+
+.ti-body h3,
+.ti-body h4 {
+  font-size: 0.9375rem;
+  margin: 1.75em 0 0.5em;
+}
+
+.ti-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Images inside a post: add {: .wide}, {: .left} or {: .right} after the image */
+html body article img.wide {
+  position: relative;
+  left: 50%;
+  width: min(100vw, 72rem);
+  max-width: none;
+  transform: translateX(-50%);
+  margin: 0.5rem 0 1.25rem;
+}
+
+html body article img.left,
+html body article img.right {
+  width: 45%;
+  margin-top: 0.3rem;
+  margin-bottom: 0.75rem;
+}
+
+html body article img.left {
+  float: left;
+  margin-right: 1.5rem;
+}
+
+html body article img.right {
+  float: right;
+  margin-left: 1.5rem;
+}
+
+/* Reading pages (single posts, About): same families as the front page */
+html body .post h1,
+html body .post h2,
+html body .post h3,
+html body .post h4,
+html body article h1,
+html body article h2,
+html body article h3,
+html body article h4 {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+html body article {
+  font-family: v.$body-font;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+html body .post .post-meta,
+html body .post .post-tags {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.875rem;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+@media (max-width: 767.98px) {
+  .ti-entry h2,
+  .ti-entry .ti-title {
+    font-size: 1.3125rem;
+  }
+
+  /* On phones, side images go full width so the text is not squeezed */
+  .ti-lead--left,
+  .ti-lead--right,
+  html body article img.left,
+  html body article img.right {
+    float: none;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+/*******************************************************************************
+ * About page
+ * The theme's About layout is the only page whose header has a .desc line,
+ * so these rules touch nothing else.
+ ******************************************************************************/
+
+/* Replace the repeated site name with a small "About" label */
+html body .post-header:has(> .desc) {
+  margin: 0 0 2rem;
+  padding: 0;
+  border: 0;
+}
+
+html body .post-header:has(> .desc) .post-title {
+  margin: 0;
+  font-size: 0;
+  line-height: 0;
+}
+
+html body .post-header:has(> .desc) .post-title::before {
+  content: "About";
+  display: block;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+html body .post-header:has(> .desc) .desc {
+  display: none;
+}
+
+/* A narrow reading column */
+html body .post-header:has(> .desc) ~ article {
+  max-width: 36rem;
+}
+
+/* The first paragraph reads as the statement */
+html body .post-header:has(> .desc) ~ article .clearfix > p:first-child {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--global-text-color);
+}
+
+/* The last paragraph reads as a credit line */
+html body .post-header:has(> .desc) ~ article .clearfix > p:last-child:not(:first-child) {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--global-divider-color);
+  font-size: 0.75rem;
+  line-height: 1.6;
+  color: var(--global-text-color-light);
+}
+
+/* Contact icons: small, muted, left-aligned; the duplicate email note is hidden */
+html body .social {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+html body .social .contact-icons {
+  font-size: 1rem;
+  text-align: left;
+}
+
+html body .social .contact-icons a {
+  margin-right: 0.9rem;
+  color: var(--global-text-color-light);
+}
+
+html body .social .contact-icons a:hover {
+  color: var(--global-theme-color);
+}
+
+html body .social .contact-note {
+  display: none;
+}
+
+/*******************************************************************************
+ * Category and archive pages (/blog/category/...)
+ * Scoped to the header that sits directly before article.archive.
+ ******************************************************************************/
+
+/* Heading: plain category name, no tag icon */
+html body .post-header:has(+ article.archive) .post-title {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.25rem;
+}
+
+html body .post-header:has(+ article.archive) .post-title i {
+  display: none;
+}
+
+html body .post-header:has(+ article.archive) .post-description {
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+  margin: 0 0 2rem;
+}
+
+/* The list: readable dates in every mode, one quiet row per post */
+html body article.archive .table {
+  color: var(--global-text-color);
+  background: transparent;
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--global-text-color);
+}
+
+html body article.archive .table th,
+html body article.archive .table td {
+  background: transparent;
+  border: 0;
+  padding: 0.6rem 0;
+  vertical-align: baseline;
+}
+
+html body article.archive .table th {
+  width: 9rem;
+  padding-right: 1.5rem;
+  white-space: nowrap;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+html body article.archive .table td a.post-link {
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+html body article.archive .table td a.post-link:hover {
+  color: var(--global-theme-color);
+}
+
+@media (max-width: 575.98px) {
+  html body article.archive .table th {
+    width: auto;
+    display: block;
+    padding: 0.6rem 0 0;
+  }
+  html body article.archive .table td {
+    display: block;
+    padding-top: 0.15rem;
+  }
+}
+
+/*******************************************************************************
+ * Single post page (_layouts/post.liquid): same look as the home page list
+ ******************************************************************************/
+
+.ti-single .ti-entry {
+  padding-top: 0.5rem;
+}
+
+/* Older / newer links under the post */
+.ti-postnav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 0 3rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+}
+
+.ti-postnav a {
+  max-width: 48%;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.ti-postnav a:hover {
+  color: var(--global-theme-color);
+}
+
+.ti-postnav a span {
+  display: block;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+}
+
+.ti-postnav-next {
+  margin-left: auto;
+  text-align: right;
+}
+
+/* Captions under images inside a post: a paragraph followed by {: .caption} */
+html body article p.caption,
+.ti-body p.caption {
+  margin: -0.6rem 0 1.25rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--global-text-color-light);
+}
