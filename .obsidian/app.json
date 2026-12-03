@@ -1,1 +1,14 @@
-{}
+{
+  "newFileLocation": "folder",
+  "newFileFolderPath": "_posts",
+  "useMarkdownLinks": true,
+  "newLinkFormat": "absolute",
+  "attachmentFolderPath": "assets/img",
+  "userIgnoreFilters": [
+    "_sass/",
+    "_layouts/",
+    "_plugins/",
+    "_bibliography/",
+    "assets/json/"
+  ]
+}
