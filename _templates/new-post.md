@@ -15,4 +15,4 @@ thumbnail_size:
 thumbnail_caption:
 published: false
 ---
-<% tp.file.cursor() %>
+
