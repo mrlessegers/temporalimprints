@@ -1,14 +1,10 @@
 ---
 layout: post
-title: "AI: over presence"
+title: "AI: overt presence"
 date: 2026-12-03
 categories: essays
 thumbnail: "[[assets/img/AI-overt.jpg]]"
 thumbnail_size: left
 thumbnail_caption: '"from *Artificial Intelligence* (2001), dir. Steven Spielberg"'
 ---
-Alice Guillermo once 
-
-;lromsa;kmsadkmnasjkdnjkasdn
-
-dskasdklmsadmnasdk
+Alice Guillermo once wrote that the Central Intelligence Agency of the US imperialism has once implemented cultural forms that popularizes US culture. 
