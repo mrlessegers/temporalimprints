@@ -7,7 +7,6 @@ thumbnail: "[[assets/img/AI-overt.jpg]]"
 thumbnail_size: left
 thumbnail_caption: '"from *Artificial Intelligence* (2001), dir. Steven Spielberg"'
 ---
-<% tp.file.cursor() %>
 Alice Guillermo once 
 
 ;lromsa;kmsadkmnasjkdnjkasdn
