@@ -1,0 +1,48 @@
+# Sections of temporal imprints and the pages inside each.
+# A page joins a section with `section: <key>` in its header; the section bar
+# under its title then links every page listed here.
+reflections:
+  title: Reflections
+  url: /reflections/
+  children:
+    - title: Personal
+      url: /blog/category/personal-reflections/
+    - title: Archival
+      url: /blog/category/archival-reflections/
+    - title: Theory x Practice
+      url: /blog/category/theory-x-practice/
+
+reviews:
+  title: Reviews
+  url: /reviews/
+  children:
+    - title: Film
+      url: /blog/category/film-reviews/
+    - title: Books
+      url: /blog/category/book-reviews/
+    - title: Games
+      url: /blog/category/game-reviews/
+
+log:
+  title: Log
+  url: /log/
+  children:
+    - title: Film Log 2026
+      url: /film-log-2026/
+    - title: Film Log 2025
+      url: /film-log-2025-present/
+    - title: All film logs
+      url: /film-log/
+    - title: Game Log
+      url: /game-log/
+    - title: TV Log
+      url: /tv-log/
+
+lists:
+  title: Lists
+  url: /lists/
+  children:
+    - title: Watchlist
+      url: /watchlist/
+    - title: "Ex-Cinema: Unseen Asia"
+      url: /ex-cinema-unseen-asia/

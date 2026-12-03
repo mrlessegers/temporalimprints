@@ -2,11 +2,12 @@
 layout: page
 title: "Film Log 2026"
 permalink: /film-log-2026/
+section: log
 nav: false
 wordpress_url: https://temporalimprints.wordpress.com/film-log-2026/
 ---
 
-## *January* (12)
+## January (12)
 
 ***Shake, Rattle & Roll Evil Origins*** (Shugo Praico, Joey de Guzman, Ian Loreños / Philippines / 2025) - \*\*\* - 01/07  
 [***The Third Part of the Night***](/blog/2026/the-third-part-of-the-night-1971/) (Andrzej Zulawski / Poland / 1971) - \*\*\*\*\* - 01/11
@@ -27,7 +28,7 @@ wordpress_url: https://temporalimprints.wordpress.com/film-log-2026/
 ***Lord of the Rings: The Fellowship of the Ring*** (Peter Jackson / USA-New Zealand / 2001) - \*\*\*\*.5 - 1/26  
 ***Village of the Damned*** (Wolf Rilla / UK / 1960) - \*\*\*\* - 1/28
 
-## *February* (8)
+## February (8)
 
 ***Sisenta*** (Mae Malaya / Philippines /2024) - \*\*\*\* - 2/3  
 ***No Other Choice*** (Park Chan Woo / South Korea / 2025) - \*\*\*\* - 2/8
@@ -41,7 +42,7 @@ wordpress_url: https://temporalimprints.wordpress.com/film-log-2026/
 ***Bedtime Stories: RAID 4 - Brillo inmediato*** (Noel Alejandro / Germany / 2025) - \*\*\* - 2/17  
 ***Lord of the Rings: The Two Towers*** (Peter Jackson / USA / 2002) - \*\*\*\*.05 - 2/28
 
-## *March*
+## March
 
 ![](/assets/img/wp/2026/03/screenshot-2026-03-05-100453.jpg)
 
@@ -65,7 +66,7 @@ May
 
 June
 
-## *July*
+## July
 
 ![](/assets/img/wp/2026/07/dead-of-night-1945-jpg-1.webp)
 

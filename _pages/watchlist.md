@@ -2,6 +2,7 @@
 layout: page
 title: "Watchlist"
 permalink: /watchlist/
+section: lists
 nav: false
 wordpress_url: https://temporalimprints.wordpress.com/watchlist/
 ---
@@ -13,24 +14,22 @@ Ongoing Film Criticism Series
 Film x Archive - upcoming  
 The Big Continent (Experimental Edition)
 
-\*
+## As of Dec 12, 2025
 
-*As of Dec 12, 2025*  
-  
 Films to continue  
 River of Fundament (Barney)  
 ~~Hollywood Pandemonium (de Xam)~~
 
-\*
+Films to watch or rewatch
 
-Films to watch or rewatch  
-  
-*Big Continent*  
+### Big Continent
+
 ~~Close-Up (Kiarostami) [Big Content Week 6]~~  
 The Dupes (Saleh) [Big Content Week 7]  
-Revolution Until Victory (Yaqubi) [Big Content Week 8]  
-  
-*Recent List*  
+Revolution Until Victory (Yaqubi) [Big Content Week 8]
+
+### Recent List
+
 ~~It Was Just an Accident (Panahi)~~  
 The Mastermind (Kelly Reichardt)  
 No Other Choice (Park Chan-wook)  
@@ -38,8 +37,8 @@ The Light (Tom Tykwer)
 Dear Stranger (Tetsuya Mariko)  
 Trapped (Qi Zhang)  
 Belen (Dolores Fonzi)  
-Flat Girls (Jirassaya Wongsutin)  
-  
+Flat Girls (Jirassaya Wongsutin)
+
 Sanatorium Under the Sign of the Hourglass (Quay Bros)  
 La Commune (Watkins)   
 2551.01 - The Kid (Pfaffenbichler)  
@@ -47,9 +46,10 @@ La Commune (Watkins)
 Castration Movie Anthology I. Traps (Weard)  
 Castration Movie Anthology II. The Best of Both Worlds (Weard)  
 ~~A Ladder (Barley)~~  
-~~Cactus Pears (Rohan Kanawade)~~  
-  
-*Old List*  
+~~Cactus Pears (Rohan Kanawade)~~
+
+### Old List
+
 ~~Third Part of the Night (Zulawski)~~  
 ~~Homogenous, Empty Time (Pansittivorakul & Srikhao)~~  
 ~~Viaggio in Italia (Rossellini)~~  

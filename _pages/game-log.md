@@ -2,21 +2,15 @@
 layout: page
 title: "Game Log"
 permalink: /game-log/
+section: log
 nav: false
 wordpress_url: https://temporalimprints.wordpress.com/game-log/
 ---
 
----
+## My 2025 in Games
 
-## ***My 2025 in Games***
-
-![](/assets/img/wp/2026/01/page-bg-raw.jpg)
-
-![](/assets/img/wp/2026/01/tellmewhy-wallpaper-desktop-wide-2560x1440.jpg)
-
-![](/assets/img/wp/2026/01/hogwarts-legacy.webp)
-
-![](/assets/img/wp/2026/01/dragon-age-ii-ultimate-edition-lvvz7.jpg)
+![](/assets/img/wp/2026/01/page-bg-raw.jpg) ![](/assets/img/wp/2026/01/tellmewhy-wallpaper-desktop-wide-2560x1440.jpg) ![](/assets/img/wp/2026/01/hogwarts-legacy.webp) ![](/assets/img/wp/2026/01/dragon-age-ii-ultimate-edition-lvvz7.jpg)
+{: .gallery}
 
 [Dragon Age II: Ultimate Edition](https://store.steampowered.com/app/1238040)   
 Last Played: Jan 13, 2025 | Machine: PC | Service: Steam | Hours: 34.3 h | Status: **Incomplete**   

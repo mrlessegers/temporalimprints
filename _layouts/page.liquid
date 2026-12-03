@@ -1,0 +1,35 @@
+---
+layout: default
+---
+{% comment %}
+  temporal imprints: every ordinary page (Reflections, Reviews, Log, Lists and the
+  pages inside them). Same title, text and image styles as a post. A page with
+  `section: <key>` in its header gets a section bar from _data/sections.yml.
+{% endcomment %}
+{% assign sec = nil %}
+{% if page.section %}{% assign sec = site.data.sections[page.section] %}{% endif %}
+{% assign here = page.url | relative_url %}
+<div class="post ti-single ti-page">
+  <article class="ti-entry">
+    {% if sec and sec.url != page.url %}
+      <p class="ti-crumb"><a href="{{ sec.url | relative_url }}">{{ sec.title }}</a></p>
+    {% endif %}
+
+    <h1 class="ti-title">{{ page.title }}</h1>
+    {% if page.description and page.permalink != '/404.html' %}<p class="ti-meta">{{ page.description }}</p>{% endif %}
+
+    {% if sec %}
+    <nav class="ti-subnav" aria-label="{{ sec.title }}">
+      <a href="{{ sec.url | relative_url }}"{% if sec.url == page.url %} class="is-current" aria-current="page"{% endif %}>Overview</a>
+      {% for child in sec.children %}
+        {% assign child_url = child.url | relative_url %}
+        <a href="{{ child_url }}"{% if child_url == here %} class="is-current" aria-current="page"{% endif %}>{{ child.title }}</a>
+      {% endfor %}
+    </nav>
+    {% endif %}
+
+    <div class="ti-body">
+      {{ content }}
+    </div>
+  </article>
+</div>

@@ -862,3 +862,204 @@ html body article.archive .table td a.post-link:hover {
   margin-left: auto;
   text-align: right;
 }
+
+/* Captions under images inside a post: a paragraph followed by {: .caption} */
+html body article p.caption,
+.ti-body p.caption {
+  margin: -0.6rem 0 1.25rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--global-text-color-light);
+}
+
+/*******************************************************************************
+ * Menu bar with six items (writing, about, reflections, reviews, log, lists)
+ ******************************************************************************/
+
+/* The menu bar may run wider than the text column, so everything fits on one line */
+html body nav#navbar .container {
+  max-width: 72rem;
+}
+
+/* Below 1200px wide, drop the tagline so the menu still fits */
+@media (max-width: 1199.98px) {
+  html body nav a.navbar-brand::after {
+    content: none;
+  }
+}
+
+/* Below 992px (tablets, small laptops), use the menu button instead of a crowded row */
+@media (max-width: 991.98px) {
+  html body nav#navbar .navbar-toggler {
+    display: block;
+    margin-left: auto;
+    padding: 0.5rem 0;
+    background: transparent;
+    border: 0;
+  }
+
+  html body nav#navbar .navbar-toggler .icon-bar {
+    display: block;
+    width: 22px;
+    height: 2px;
+    margin: 5px 0;
+    background: var(--global-text-color);
+  }
+
+  html body nav#navbar .navbar-collapse {
+    flex-basis: 100%;
+  }
+
+  html body nav#navbar .navbar-collapse:not(.show) {
+    display: none !important;
+  }
+
+  html body nav#navbar .navbar-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.5rem 0 1rem;
+  }
+}
+
+/*******************************************************************************
+ * Pages (_layouts/page.liquid): same look as posts, plus a section bar
+ ******************************************************************************/
+
+.ti-page .ti-entry {
+  border-bottom: 0;
+}
+
+/* The section a page belongs to, above its title */
+.ti-crumb {
+  margin: 0 0 0.35rem;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.ti-crumb a {
+  color: var(--global-text-color-light);
+  text-decoration: none;
+}
+
+.ti-crumb a:hover {
+  color: var(--global-theme-color);
+}
+
+/* The section bar: every page in the section, the current one underlined */
+.ti-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  margin: 0.9rem 0 2rem;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--global-divider-color);
+  border-bottom: 1px solid var(--global-divider-color);
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ti-subnav a {
+  padding-bottom: 2px;
+  color: var(--global-text-color-light);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+
+.ti-subnav a:hover {
+  color: var(--global-text-color);
+}
+
+.ti-subnav a.is-current {
+  color: var(--global-theme-color);
+  border-bottom-color: var(--global-theme-color);
+}
+
+/* Structure inside posts and pages */
+.ti-body h2 {
+  margin: 2.25rem 0 0.6rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ti-body h3 {
+  margin: 1.6rem 0 0.4rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.ti-body h4 {
+  margin: 1.4rem 0 0.4rem;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+}
+
+.ti-body > h2:first-child,
+.ti-body > h3:first-child {
+  margin-top: 0;
+}
+
+.ti-body ul,
+.ti-body ol {
+  margin: 0 0 1.25rem;
+  padding-left: 1.1rem;
+}
+
+.ti-body li {
+  margin: 0.2rem 0;
+}
+
+.ti-body li::marker {
+  color: var(--global-text-color-light);
+}
+
+.ti-body hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.ti-body del {
+  color: var(--global-text-color-light);
+}
+
+/* Runs of pictures: an even grid instead of a tall stack.
+   Posts crop to a 3:2 frame (photos), pages to 2:3 (posters, covers). */
+.ti-body p.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.ti-body p.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  outline: 1px solid var(--ti-edge);
+}
+
+.ti-page .ti-body p.gallery {
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+}
+
+.ti-page .ti-body p.gallery img {
+  aspect-ratio: 2 / 3;
+}

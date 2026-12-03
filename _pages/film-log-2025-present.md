@@ -2,11 +2,12 @@
 layout: page
 title: "Film Log 2025"
 permalink: /film-log-2025-present/
+section: log
 nav: false
 wordpress_url: https://temporalimprints.wordpress.com/film-log-2025-present/
 ---
 
-*Best of 2025*
+## Best of 2025
 
 \*\*\*\*\* [Best of the Best]  
 ***Bloom Where You Are Planted*** (Noni Abao, 2025)  
@@ -33,9 +34,8 @@ wordpress_url: https://temporalimprints.wordpress.com/film-log-2025-present/
 ***Weapons*** (Zach Cregger / USA / 2025)  
 ***It was just an Accident*** (Jafar Panahi / Iran / 2025)
 
-#
+### Jan (6)
 
-*Jan* (6)  
 ***And the Breadwinner Is…*** (Philippines / 2024) - \*\*\* - [05/01/2025]  
 ***Green Bones*** (Philippines / 2024) - \*\*\* - [10/01/2025]  
 ***Wolf Man*** (USA / Leigh Whannell / 2025) - \*\*\* - [22/01/2025]  
@@ -43,7 +43,8 @@ wordpress_url: https://temporalimprints.wordpress.com/film-log-2025-present/
 ***Wicked*** (USA / Jon M. Chu / 2024) - \*\*\* - [28/01/2025]  
 ***Phantosmia*** (Philippines / Lav Diaz / 2024) - \*\*\*\* - [30/01/2025]
 
-*Feb* (9)  
+### Feb (9)
+
 ***[Flow](/blog/2025/flow-2024/)*** (Gints Zilbalodis / Latvia / 2024) - \*\*\*\*\* - [11/02/25]  
 ***[Mickey 17](/blog/2025/mickey-17-2025/)*** (Bong Jong Ho / USA / 2025) - \*\*\*\* - [13/02/25]  
 [***Lilim***](/blog/2025/lilim-2025/) (Philippines / Mikhail Red / 2024) - \*\*\* - [15/02/25]  
@@ -116,7 +117,6 @@ Dec (13)
 ***Hideo Kojima: Connecting Worlds*** (Glen Milner / USA / 2023) - \*\* - [22/12/25]  
 ***Elio*** (Adrian Molina, Domee Shi, Madeline Sharafian / USA / 2025) - \*\*\* - [23/12/25]
 
-#
+### Stats
 
-*Stats*  
 Total No. of Films Watched for 2025: **57**

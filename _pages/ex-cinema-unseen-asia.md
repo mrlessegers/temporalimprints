@@ -2,6 +2,7 @@
 layout: page
 title: "Ex-Cinema: Unseen Asia"
 permalink: /ex-cinema-unseen-asia/
+section: lists
 nav: false
 wordpress_url: https://temporalimprints.wordpress.com/ex-cinema-unseen-asia/
 ---
@@ -15,7 +16,7 @@ One of my goals for 2026 is to engage more deliberately with experimental, under
 
 ***A Watchlist / A Long List / An Evolving List***
 
-*Palestine* 🇵🇸
+## Palestine 🇵🇸
 
 **Basma Alsharif** [[portfolio](https://imanefares.com/wp-content/uploads/2020/04/if-basmaalsharif-portfolio-eng-7.pdf)]  
 *Everywhere was the Same* (2007)  
@@ -27,21 +28,15 @@ O, Persecuted (2014)
 Renée’s Room (2015)  
 Ouroboros (2017)
 
-\*
-
-*India* 🇮🇳
+## India 🇮🇳
 
 **Gurvinder Singh**  
 *Sea of Lost Time* (2019) [[link](https://vimeo.com/showcase/9796455?video=379309483)]
 
-\*
-
-*Japan* 🇯🇵
+## Japan 🇯🇵
 
 **Matsumoto, Toshio**   
 Autonomy (1972)   
 Expansion (1973) [[link](https://www.youtube.com/watch?v=ElS9TcbsBF4)]  
 Wave (1984)  
 Engram (1987)
-
-###
