@@ -448,7 +448,8 @@ html body {
 }
 
 /* Post heading: bold Cardo title, tight italic Cardo byline */
-.ti-entry h2 {
+.ti-entry h2,
+.ti-entry .ti-title {
   font-family: Cardo, Georgia, "Times New Roman", serif;
   font-size: 1.4375rem;
   font-weight: 700;
@@ -646,7 +647,8 @@ html body .post .post-tags {
 }
 
 @media (max-width: 767.98px) {
-  .ti-entry h2 {
+  .ti-entry h2,
+  .ti-entry .ti-title {
     font-size: 1.3125rem;
   }
 
@@ -819,4 +821,44 @@ html body article.archive .table td a.post-link:hover {
     display: block;
     padding-top: 0.15rem;
   }
+}
+
+/*******************************************************************************
+ * Single post page (_layouts/post.liquid): same look as the home page list
+ ******************************************************************************/
+
+.ti-single .ti-entry {
+  padding-top: 0.5rem;
+}
+
+/* Older / newer links under the post */
+.ti-postnav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 1.5rem 0 3rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.9375rem;
+}
+
+.ti-postnav a {
+  max-width: 48%;
+  color: var(--global-text-color);
+  text-decoration: none;
+}
+
+.ti-postnav a:hover {
+  color: var(--global-theme-color);
+}
+
+.ti-postnav a span {
+  display: block;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+}
+
+.ti-postnav-next {
+  margin-left: auto;
+  text-align: right;
 }
