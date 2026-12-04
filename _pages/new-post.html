@@ -28,7 +28,13 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         </div>
         <div>
           <label class="ti-editor__label" for="ti-thumb">Thumbnail</label>
-          <input class="ti-editor__input" id="ti-thumb" type="text" placeholder="/assets/img/still.jpg" />
+          <span class="ti-editor__withbtn">
+            <input class="ti-editor__input" id="ti-thumb" type="text" placeholder="/assets/img/still.jpg" />
+            <button class="ti-editor__tool" type="button" data-thumbupload="1" title="Pick an image from this computer, put it in assets/img and use it as the lead image">
+              upload
+            </button>
+          </span>
+          <input id="ti-thumbfile" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" hidden />
         </div>
         <div>
           <label class="ti-editor__label" for="ti-size">Size</label>
@@ -123,6 +129,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     var crumb = root.querySelector(".ti-editor__crumb");
     var imgStatus = root.querySelector(".ti-editor__imgstatus");
     var fileInput = root.querySelector("#ti-file");
+    var thumbFile = root.querySelector("#ti-thumbfile");
     var drop = root.querySelector(".ti-editor__drop");
 
     var f = {
@@ -564,6 +571,54 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       });
     }
 
+    // One file, start to finish. A name already in use is never overwritten
+    // without asking; declining keeps the existing file, whose path is still
+    // the right one to use.
+    function uploadOne(file) {
+      sayImg("Uploading " + file.name + "…");
+
+      return readAsBase64(file)
+        .then(function (data) {
+          return call("upload", { name: file.name, data: data });
+        })
+        .then(function (r) {
+          if (!r.exists) {
+            local[r.path] = URL.createObjectURL(file);
+            return r;
+          }
+          if (!window.confirm(r.name + " already exists (" + kb(r.size || 0) + "). Replace it?")) {
+            return r;
+          }
+          return readAsBase64(file)
+            .then(function (data) {
+              return call("upload", { name: file.name, data: data, replace: true });
+            })
+            .then(function (replaced) {
+              local[replaced.path] = URL.createObjectURL(file);
+              return replaced;
+            });
+        });
+    }
+
+    // Pick from this computer, store it in assets/img, make it the lead image.
+    function uploadAsThumb(file) {
+      imagesBox.hidden = false; // so progress and any error are visible
+      return uploadOne(file)
+        .then(function (r) {
+          // The shelf is refreshed first, because loading it writes to the
+          // status line; setting the thumbnail should have the last word.
+          return loadImages(dir).then(function () {
+            return r;
+          });
+        })
+        .then(function (r) {
+          setThumb({ path: r.path, name: r.name });
+        })
+        .catch(function (e) {
+          sayImg(e.message, "bad");
+        });
+    }
+
     // Uploaded one at a time: each is its own commit, and a failure halfway
     // should leave a clear message rather than a half-finished batch.
     function uploadAll(files, insertAfter) {
@@ -576,37 +631,12 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       return queue
         .reduce(function (chain, file) {
           return chain.then(function () {
-            sayImg("Uploading " + file.name + "…");
-            return readAsBase64(file)
-              .then(function (data) {
-                return call("upload", { name: file.name, data: data });
-              })
-              .then(function (r) {
-                if (r.exists) {
-                  if (!window.confirm(r.name + " already exists (" + kb(r.size || 0) + "). Replace it?")) {
-                    sayImg("Kept the existing " + r.name + ".");
-                    done.push(r);
-                    return;
-                  }
-                  return readAsBase64(file)
-                    .then(function (data) {
-                      return call("upload", { name: file.name, data: data, replace: true });
-                    })
-                    .then(function (rr) {
-                      local[rr.path] = URL.createObjectURL(file);
-                      done.push(rr);
-                    });
-                }
-                local[r.path] = URL.createObjectURL(file);
-                done.push(r);
-              });
+            return uploadOne(file).then(function (r) {
+              if (r) done.push(r);
+            });
           });
         }, Promise.resolve())
         .then(function () {
-          if (!leadValues().src && done.length) {
-            // Nothing is set yet, so offer the first upload as the lead image.
-            sayImg("Uploaded. Use the thumbnail button below to set a lead image.");
-          }
           if (insertAfter && done.length) {
             insert(
               done
@@ -741,6 +771,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         else if (b.dataset.line) prefixLine(b.dataset.line);
         else if (b.dataset.link) addLink();
         else if (b.dataset.images) showImages(imagesBox.hidden);
+        else if (b.dataset.thumbupload) thumbFile.click();
         else if (b.dataset.view) setView(b.dataset.view);
       });
     });
@@ -805,6 +836,12 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     fileInput.addEventListener("change", function () {
       uploadAll(fileInput.files, false);
       fileInput.value = "";
+    });
+
+    thumbFile.addEventListener("change", function () {
+      var file = thumbFile.files && thumbFile.files[0];
+      thumbFile.value = ""; // so picking the same file again still fires
+      if (file) uploadAsThumb(file);
     });
 
     ["dragenter", "dragover"].forEach(function (type) {

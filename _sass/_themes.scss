@@ -1746,3 +1746,21 @@ select.ti-editor__input {
   text-align: center;
   border-color: var(--global-divider-color);
 }
+
+/* Thumbnail field and its upload button share a line */
+.ti-editor__withbtn {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.ti-editor__withbtn .ti-editor__input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ti-editor__withbtn .ti-editor__tool {
+  flex: 0 0 auto;
+  margin-bottom: 0.1rem;
+  border-color: var(--global-divider-color);
+}
