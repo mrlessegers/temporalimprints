@@ -238,6 +238,7 @@ include: ["_pages"]
 exclude:
   - AGENTS.md
   - al-folio-upgrade-report.md
+  - api/ # serverless functions: deployed by Vercel, must not be copied into the build
   - bin/
   - CLAUDE.md
   - Dockerfile

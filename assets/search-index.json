@@ -10,7 +10,7 @@ sitemap: false
   Keys are short to keep the file small: k kind, t title, u url, d sort date,
   m shown date, c categories, x body text.
 {% endcomment %}
-{% assign skip = "/,/404.html,/tools/banner/,/search/" | split: "," %}
+{% assign skip = "/,/404.html,/tools/banner/,/search/,/new-post/" | split: "," %}
 {% assign sep = "" %}
 [
 {% for p in site.posts -%}

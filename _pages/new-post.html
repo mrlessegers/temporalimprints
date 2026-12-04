@@ -1,0 +1,329 @@
+---
+layout: page
+permalink: /new-post/
+title: new post
+nav: false
+sitemap: false
+robots: noindex, nofollow
+description: Write a draft from anywhere. Drafts stay off the site until you publish them.
+---
+
+<div class="ti-editor" data-endpoint="{{ '/api/draft' | relative_url }}">
+  <!-- Unlock: the passphrase is held in this tab only, never written to the page -->
+  <form class="ti-editor__gate" autocomplete="off">
+    <label class="ti-editor__label" for="ti-key">Passphrase</label>
+    <input class="ti-editor__input" id="ti-key" type="password" autocomplete="current-password" />
+    <button class="ti-editor__btn" type="submit">Unlock</button>
+  </form>
+
+  <div class="ti-editor__main" hidden>
+    <form class="ti-editor__compose" autocomplete="off">
+      <label class="ti-editor__label" for="ti-title">Title</label>
+      <input class="ti-editor__input ti-editor__input--title" id="ti-title" type="text" placeholder="On archives and forgetting" />
+
+      <div class="ti-editor__row">
+        <div>
+          <label class="ti-editor__label" for="ti-cats">Categories</label>
+          <input class="ti-editor__input" id="ti-cats" type="text" value="essays" />
+        </div>
+        <div>
+          <label class="ti-editor__label" for="ti-thumb">Thumbnail</label>
+          <input class="ti-editor__input" id="ti-thumb" type="text" placeholder="/assets/img/still.jpg" />
+        </div>
+        <div>
+          <label class="ti-editor__label" for="ti-size">Size</label>
+          <select class="ti-editor__input" id="ti-size">
+            <option value="">full</option>
+            <option value="wide">wide</option>
+            <option value="left">left</option>
+            <option value="right">right</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="ti-editor__label" for="ti-caption">Thumbnail caption</label>
+      <input class="ti-editor__input" id="ti-caption" type="text" placeholder="*Vivre sa vie* (1962), dir. Jean-Luc Godard" />
+
+      <label class="ti-editor__label" for="ti-body">Post<span class="ti-editor__hint" hidden> — editing an existing draft, front matter included</span></label>
+      <textarea class="ti-editor__body" id="ti-body" rows="18" spellcheck="true" placeholder="Markdown. Images as ![](/assets/img/file.jpg)"></textarea>
+
+      <div class="ti-editor__actions">
+        <button class="ti-editor__btn" id="ti-save" type="submit">Save draft</button>
+        <button class="ti-editor__btn ti-editor__btn--quiet" id="ti-clear" type="button">New</button>
+        <span class="ti-editor__note">Saved drafts do not rebuild the site.</span>
+      </div>
+    </form>
+
+    <h2 class="ti-editor__heading">Drafts</h2>
+    <p class="ti-editor__status" role="status" aria-live="polite"></p>
+    <ul class="ti-editor__list"></ul>
+  </div>
+</div>
+
+{% raw %}
+<script>
+  (function () {
+    var root = document.querySelector(".ti-editor");
+    if (!root) return;
+
+    var endpoint = root.dataset.endpoint;
+    var gate = root.querySelector(".ti-editor__gate");
+    var main = root.querySelector(".ti-editor__main");
+    var keyField = root.querySelector("#ti-key");
+    var compose = root.querySelector(".ti-editor__compose");
+    var status = root.querySelector(".ti-editor__status");
+    var list = root.querySelector(".ti-editor__list");
+    var hint = root.querySelector(".ti-editor__hint");
+
+    var f = {
+      title: root.querySelector("#ti-title"),
+      cats: root.querySelector("#ti-cats"),
+      thumb: root.querySelector("#ti-thumb"),
+      size: root.querySelector("#ti-size"),
+      caption: root.querySelector("#ti-caption"),
+      body: root.querySelector("#ti-body"),
+    };
+
+    var key = null;
+    var editing = null; // path of the draft loaded into the form, if any
+    var busy = false;
+    var dirty = false; // unsaved typing, so the leave-warning only fires when it should
+
+    function esc(s) {
+      return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function say(message, kind) {
+      status.textContent = message || "";
+      status.className = "ti-editor__status" + (kind ? " is-" + kind : "");
+    }
+
+    function call(action, payload) {
+      busy = true;
+      root.classList.add("is-busy");
+      return fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Editor-Key": key },
+        body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+      })
+        .then(function (r) {
+          return r.json().then(function (j) {
+            if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+            return j;
+          });
+        })
+        .finally(function () {
+          busy = false;
+          root.classList.remove("is-busy");
+        });
+    }
+
+    /* ------------------------------------------------------------ drafts */
+
+    function refresh() {
+      say("Loading…");
+      return call("list")
+        .then(function (data) {
+          list.innerHTML = "";
+
+          if (!data.drafts.length) {
+            say("No drafts yet." + (data.archived ? " " + data.archived + " archived." : ""));
+            return;
+          }
+
+          data.drafts.forEach(function (d) {
+            var li = document.createElement("li");
+            li.className = "ti-editor__item";
+            li.innerHTML =
+              '<button class="ti-editor__open" type="button">' +
+              '<span class="ti-editor__itemtitle">' +
+              esc(d.title) +
+              "</span>" +
+              '<span class="ti-editor__itemmeta">' +
+              esc(d.date || d.name) +
+              (d.categories ? " · " + esc(d.categories) : "") +
+              "</span>" +
+              "</button>" +
+              '<span class="ti-editor__itemacts">' +
+              '<button class="ti-editor__btn ti-editor__btn--small" data-do="publish" type="button">Publish</button>' +
+              '<button class="ti-editor__btn ti-editor__btn--small ti-editor__btn--quiet" data-do="archive" type="button">Archive</button>' +
+              "</span>";
+
+            li.querySelector(".ti-editor__open").addEventListener("click", function () {
+              open(d.path);
+            });
+
+            li.querySelectorAll("[data-do]").forEach(function (b) {
+              b.addEventListener("click", function () {
+                act(b.dataset.do, d);
+              });
+            });
+
+            list.appendChild(li);
+          });
+
+          say(data.drafts.length + (data.drafts.length === 1 ? " draft" : " drafts") + (data.archived ? ", " + data.archived + " archived" : ""));
+        })
+        .catch(function (e) {
+          say(e.message, "bad");
+        });
+    }
+
+    function open(path) {
+      say("Opening…");
+      call("read", { path: path })
+        .then(function (file) {
+          editing = file.path;
+          f.body.value = file.text; // the whole file, front matter and all
+          dirty = false;
+          hint.hidden = false;
+          compose.querySelector("#ti-save").textContent = "Save changes";
+          f.title.disabled = f.cats.disabled = f.thumb.disabled = f.size.disabled = f.caption.disabled = true;
+          say("Editing " + file.path);
+          f.body.focus();
+        })
+        .catch(function (e) {
+          say(e.message, "bad");
+        });
+    }
+
+    function reset() {
+      editing = null;
+      dirty = false;
+      hint.hidden = true;
+      compose.querySelector("#ti-save").textContent = "Save draft";
+      f.title.disabled = f.cats.disabled = f.thumb.disabled = f.size.disabled = f.caption.disabled = false;
+      f.title.value = f.thumb.value = f.caption.value = f.body.value = "";
+      f.cats.value = "essays";
+      f.size.value = "";
+      f.title.focus();
+    }
+
+    function act(what, draft) {
+      var question =
+        what === "publish"
+          ? "Publish “" + draft.title + "”? It goes live once Vercel finishes building."
+          : "Archive “" + draft.title + "”? It moves to _archive/ and off the site.";
+      if (!window.confirm(question)) return;
+
+      say(what === "publish" ? "Publishing…" : "Archiving…");
+      call(what, { path: draft.path })
+        .then(function () {
+          if (editing === draft.path) reset();
+          return refresh();
+        })
+        .then(function () {
+          say(what === "publish" ? "Published. The site rebuilds in a few minutes." : "Archived.", "good");
+        })
+        .catch(function (e) {
+          say(e.message, "bad");
+        });
+    }
+
+    /* ------------------------------------------------------------- forms */
+
+    gate.addEventListener("submit", function (e) {
+      e.preventDefault();
+      key = keyField.value;
+      if (!key) return;
+
+      say("Checking…");
+      call("list")
+        .then(function () {
+          try {
+            sessionStorage.setItem("ti-editor-key", key);
+          } catch (err) {
+            /* private window: just means retyping it next time */
+          }
+          gate.hidden = true;
+          main.hidden = false;
+          return refresh();
+        })
+        .catch(function (err) {
+          key = null;
+          say(err.message, "bad");
+          status.hidden = false;
+          gate.appendChild(status);
+        });
+    });
+
+    compose.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (busy) return;
+
+      if (editing) {
+        say("Saving…");
+        call("save", { path: editing, text: f.body.value })
+          .then(function () {
+            dirty = false;
+            say("Saved.", "good");
+          })
+          .catch(function (err) {
+            say(err.message, "bad");
+          });
+        return;
+      }
+
+      if (!f.title.value.trim()) {
+        say("A title is needed to name the file.", "bad");
+        f.title.focus();
+        return;
+      }
+
+      say("Saving…");
+      call("create", {
+        title: f.title.value,
+        categories: f.cats.value,
+        thumbnail: f.thumb.value,
+        thumbnail_size: f.size.value,
+        thumbnail_caption: f.caption.value,
+        body: f.body.value,
+      })
+        .then(function (r) {
+          reset();
+          return refresh().then(function () {
+            say("Saved as " + r.path, "good");
+          });
+        })
+        .catch(function (err) {
+          say(err.message, "bad");
+        });
+    });
+
+    root.querySelector("#ti-clear").addEventListener("click", reset);
+
+    compose.addEventListener("input", function () {
+      dirty = true;
+    });
+
+    // Warn before losing unsaved typing.
+    window.addEventListener("beforeunload", function (e) {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    // Come back to an unlocked editor within the same tab.
+    try {
+      var saved = sessionStorage.getItem("ti-editor-key");
+      if (saved) {
+        key = saved;
+        keyField.value = saved;
+        call("list")
+          .then(function () {
+            gate.hidden = true;
+            main.hidden = false;
+            return refresh();
+          })
+          .catch(function () {
+            key = null;
+            sessionStorage.removeItem("ti-editor-key");
+          });
+      }
+    } catch (e) {
+      /* storage blocked; the gate simply asks again */
+    }
+  })();
+</script>
+{% endraw %}
