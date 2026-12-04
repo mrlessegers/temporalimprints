@@ -4,7 +4,6 @@ title: "On Elitism and Posturing"
 date: 2025-11-17 14:49:38
 categories: [personal-reflections]
 wordpress_url: https://temporalimprints.wordpress.com/?p=749
-published: false
 ---
 
 The problem with the piece is its inability to articulate the main problem, which is to establish class basis for taste. It uses ‘superiority’ to measure elitism, when it fact, the elite taste for art comes when we are d

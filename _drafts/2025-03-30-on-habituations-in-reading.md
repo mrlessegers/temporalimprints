@@ -4,7 +4,6 @@ title: "On Habituations in Reading"
 date: 2025-03-30 16:09:09
 categories: [personal-reflections]
 wordpress_url: https://temporalimprints.wordpress.com/?p=422
-published: false
 ---
 
 ![]()

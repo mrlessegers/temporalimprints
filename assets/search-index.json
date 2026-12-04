@@ -1,0 +1,26 @@
+---
+permalink: /assets/search-index.json
+sitemap: false
+---
+{% comment %}
+  Search index for /search/ — every post and every titled page, built at the
+  same time as the site, so it can never fall out of step with the content.
+  Drafts in _drafts are not part of site.posts, so they stay out of it.
+
+  Keys are short to keep the file small: k kind, t title, u url, d sort date,
+  m shown date, c categories, x body text.
+{% endcomment %}
+{% assign skip = "/,/404.html,/tools/banner/,/search/" | split: "," %}
+{% assign sep = "" %}
+[
+{% for p in site.posts -%}
+{{ sep }}{"k":"post","t":{{ p.title | default: "Untitled" | jsonify }},"u":{{ p.url | relative_url | jsonify }},"d":{{ p.date | date: "%Y-%m-%d" | jsonify }},"m":{{ p.date | date: "%-d %b %Y" | jsonify }},"c":{{ p.categories | join: ", " | jsonify }},"x":{{ p.content | strip_html | normalize_whitespace | jsonify }}}
+{%- assign sep = "," -%}
+{% endfor %}
+{% for pg in site.pages -%}
+{%- unless pg.title == nil or pg.title == "" or skip contains pg.url -%}
+{{ sep }}{"k":"page","t":{{ pg.title | jsonify }},"u":{{ pg.url | relative_url | jsonify }},"d":"","m":"page","c":"","x":{{ pg.content | strip_html | normalize_whitespace | jsonify }}}
+{%- assign sep = "," -%}
+{%- endunless -%}
+{% endfor %}
+]

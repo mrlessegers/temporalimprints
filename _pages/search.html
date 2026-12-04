@@ -1,0 +1,277 @@
+---
+layout: page
+permalink: /search/
+title: search
+nav: true
+nav_order: 7
+description: Everything on the site, narrowed as you type.
+---
+
+<div class="ti-search" data-index="{{ '/assets/search-index.json' | relative_url }}">
+  <form class="ti-search__form" role="search" onsubmit="return false;">
+    <input
+      class="ti-search__input"
+      type="search"
+      autocomplete="off"
+      autocapitalize="off"
+      autocorrect="off"
+      spellcheck="false"
+      enterkeyhint="search"
+      placeholder="a word, a title, a film"
+      aria-label="Search every post and page"
+    />
+  </form>
+  <p class="ti-search__status" role="status" aria-live="polite"></p>
+  <ol class="ti-search__results"></ol>
+</div>
+
+{% raw %}
+<script>
+  (function () {
+    var root = document.querySelector(".ti-search");
+    if (!root) return;
+
+    var input = root.querySelector(".ti-search__input");
+    var status = root.querySelector(".ti-search__status");
+    var list = root.querySelector(".ti-search__results");
+
+    var docs = null; // the index, once fetched
+    var loading = false;
+    var sel = -1; // keyboard cursor into the current results
+    var timer = null;
+    var LIMIT = 60;
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function terms(q) {
+      return q.toLowerCase().trim().split(/\s+/).filter(Boolean).slice(0, 8);
+    }
+
+    // The index is only fetched once, on the first keystroke, so landing on
+    // the page costs nothing.
+    function load() {
+      if (docs) return Promise.resolve();
+      if (loading) return loading;
+      loading = fetch(root.dataset.index, { credentials: "same-origin" })
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (json) {
+          docs = json;
+        })
+        .catch(function () {
+          docs = [];
+          status.textContent = "The search index could not be loaded. Reload the page to try again.";
+        });
+      return loading;
+    }
+
+    // Every term has to appear somewhere in the entry, titles count for most.
+    function score(d, ts) {
+      var t = (d.t || "").toLowerCase();
+      var c = (d.c || "").toLowerCase();
+      var x = (d.x || "").toLowerCase();
+      var total = 0;
+
+      for (var i = 0; i < ts.length; i++) {
+        var k = ts[i];
+        var hit = 0;
+        var at = t.indexOf(k);
+        if (at > -1) hit += at === 0 ? 14 : 10;
+        if (c.indexOf(k) > -1) hit += 5;
+        if (x.indexOf(k) > -1) hit += 2;
+        if (hit === 0) return 0;
+        total += hit;
+      }
+      return total;
+    }
+
+    // Wrap every occurrence in <mark>. Ranges are merged first so overlapping
+    // terms can't produce nested tags, and each slice is escaped separately so
+    // a term like "amp" can never match inside an entity.
+    function mark(s, ts) {
+      s = String(s || "");
+      var low = s.toLowerCase();
+      var ranges = [];
+
+      for (var i = 0; i < ts.length; i++) {
+        var k = ts[i];
+        var at = low.indexOf(k);
+        while (at > -1) {
+          ranges.push([at, at + k.length]);
+          at = low.indexOf(k, at + k.length);
+        }
+      }
+      if (!ranges.length) return esc(s);
+
+      ranges.sort(function (a, b) {
+        return a[0] - b[0];
+      });
+
+      var merged = [];
+      var cur = ranges[0];
+      for (var j = 1; j < ranges.length; j++) {
+        if (ranges[j][0] <= cur[1]) cur[1] = Math.max(cur[1], ranges[j][1]);
+        else {
+          merged.push(cur);
+          cur = ranges[j];
+        }
+      }
+      merged.push(cur);
+
+      var out = "";
+      var pos = 0;
+      for (var m = 0; m < merged.length; m++) {
+        out += esc(s.slice(pos, merged[m][0])) + "<mark>" + esc(s.slice(merged[m][0], merged[m][1])) + "</mark>";
+        pos = merged[m][1];
+      }
+      return out + esc(s.slice(pos));
+    }
+
+    // A window of body text around the first match, cut at word boundaries.
+    function snippet(d, ts) {
+      var x = d.x || "";
+      if (!x) return "";
+
+      var low = x.toLowerCase();
+      var at = -1;
+      for (var i = 0; i < ts.length; i++) {
+        var p = low.indexOf(ts[i]);
+        if (p > -1 && (at < 0 || p < at)) at = p;
+      }
+      if (at < 0) at = 0;
+
+      var start = Math.max(0, at - 70);
+      if (start > 0) {
+        var space = x.indexOf(" ", start);
+        if (space > -1 && space < start + 25) start = space + 1;
+      }
+      var end = Math.min(x.length, start + 190);
+      var cut = x.slice(start, end);
+
+      return (start > 0 ? "…" : "") + mark(cut, ts) + (end < x.length ? "…" : "");
+    }
+
+    function row(d, ts) {
+      var li = document.createElement("li");
+      li.className = "ti-search__hit";
+
+      var meta = esc(d.m || "");
+      if (d.c) meta += ' <span class="ti-sep">&middot;</span> ' + esc(d.c);
+
+      var a = document.createElement("a");
+      a.href = d.u;
+      a.innerHTML =
+        '<span class="ti-search__title">' +
+        mark(d.t, ts) +
+        "</span>" +
+        '<span class="ti-search__meta">' +
+        meta +
+        "</span>" +
+        '<span class="ti-search__snip">' +
+        snippet(d, ts) +
+        "</span>";
+
+      li.appendChild(a);
+      return li;
+    }
+
+    function render(q) {
+      var ts = terms(q);
+      list.innerHTML = "";
+      sel = -1;
+
+      if (!ts.length) {
+        status.textContent = "";
+        root.classList.remove("is-active");
+        return;
+      }
+      root.classList.add("is-active");
+
+      var hits = [];
+      for (var i = 0; i < docs.length; i++) {
+        var s = score(docs[i], ts);
+        if (s > 0) hits.push([s, docs[i]]);
+      }
+
+      // Best match first; newest first where scores tie.
+      hits.sort(function (a, b) {
+        if (b[0] !== a[0]) return b[0] - a[0];
+        return String(b[1].d || "").localeCompare(String(a[1].d || ""));
+      });
+
+      if (!hits.length) {
+        status.textContent = "Nothing for “" + q.trim() + "”";
+        return;
+      }
+      status.textContent =
+        hits.length === 1 ? "1 result" : hits.length > LIMIT ? hits.length + " results, showing the first " + LIMIT : hits.length + " results";
+
+      var frag = document.createDocumentFragment();
+      for (var h = 0; h < Math.min(hits.length, LIMIT); h++) frag.appendChild(row(hits[h][1], ts));
+      list.appendChild(frag);
+    }
+
+    function run() {
+      var q = input.value;
+      load().then(function () {
+        render(q);
+      });
+
+      // Keep the query in the address bar so a search can be linked or reloaded.
+      if (window.history && history.replaceState) {
+        var url = location.pathname + (q.trim() ? "?q=" + encodeURIComponent(q.trim()) : "");
+        history.replaceState(null, "", url);
+      }
+    }
+
+    function move(step) {
+      var links = list.querySelectorAll("a");
+      if (!links.length) return;
+
+      if (sel > -1 && links[sel]) links[sel].classList.remove("is-sel");
+      sel += step;
+      if (sel < 0) sel = links.length - 1;
+      if (sel >= links.length) sel = 0;
+
+      links[sel].classList.add("is-sel");
+      links[sel].scrollIntoView({ block: "nearest" });
+    }
+
+    input.addEventListener("input", function () {
+      clearTimeout(timer);
+      timer = setTimeout(run, 110);
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        move(1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        move(-1);
+      } else if (e.key === "Enter") {
+        var links = list.querySelectorAll("a");
+        if (sel > -1 && links[sel]) {
+          e.preventDefault();
+          window.location.href = links[sel].href;
+        }
+      } else if (e.key === "Escape") {
+        input.value = "";
+        run();
+      }
+    });
+
+    // ?q=… on arrival, and the browser restoring a value on back/reload.
+    var initial = new URLSearchParams(location.search).get("q") || input.value || "";
+    if (initial) {
+      input.value = initial;
+      run();
+    }
+    input.focus({ preventScroll: true });
+  })();
+</script>
+{% endraw %}

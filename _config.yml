@@ -215,6 +215,11 @@ collections:
 # Jekyll settings
 # -----------------------------------------------------------------------------
 
+# Dates in post front matter are read as Manila time, not the build machine's
+# UTC. Affects bylines, sort order, permalink years, and which future-dated
+# posts count as published.
+timezone: Asia/Manila
+
 # Markdown and syntax highlight
 markdown: kramdown
 highlighter: rouge

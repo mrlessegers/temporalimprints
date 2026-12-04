@@ -4,7 +4,6 @@ title: "KMJS' Gabi ng Lagim: The Movie (2025)"
 date: 2025-12-18 14:35:30
 categories: [personal-reflections]
 wordpress_url: https://temporalimprints.wordpress.com/?p=1099
-published: false
 ---
 
 ![](/assets/img/wp/2025/12/kmjs-gabi-ng-lagim-movie-teaser-2025-10-06-15-48-21.jpg)
