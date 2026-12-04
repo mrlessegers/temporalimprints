@@ -49,6 +49,33 @@ description: Everything on the site, narrowed as you type.
       return q.toLowerCase().trim().split(/\s+/).filter(Boolean).slice(0, 8);
     }
 
+    // The index is built with markdownify, so its text still carries HTML
+    // entities. Decoded once on load, otherwise "Archives &amp; Library" is
+    // what a reader sees, and searching for "&" never matches.
+    var ENTITIES = {
+      "&amp;": "&",
+      "&lt;": "<",
+      "&gt;": ">",
+      "&quot;": '"',
+      "&#39;": "'",
+      "&apos;": "'",
+      "&nbsp;": " ",
+      "&hellip;": "…",
+      "&mdash;": "—",
+      "&ndash;": "–",
+      "&rsquo;": "’",
+      "&lsquo;": "‘",
+      "&ldquo;": "“",
+      "&rdquo;": "”",
+    };
+
+    function unent(s) {
+      if (!s || s.indexOf("&") === -1) return s || "";
+      return s.replace(/&(?:lt|gt|quot|apos|nbsp|hellip|mdash|ndash|rsquo|lsquo|ldquo|rdquo|#39|amp);/g, function (m) {
+        return ENTITIES[m] || m;
+      });
+    }
+
     // The index is only fetched once, on the first keystroke, so landing on
     // the page costs nothing.
     function load() {
@@ -60,6 +87,11 @@ description: Everything on the site, narrowed as you type.
           return r.json();
         })
         .then(function (json) {
+          for (var i = 0; i < json.length; i++) {
+            json[i].t = unent(json[i].t);
+            json[i].c = unent(json[i].c);
+            json[i].x = unent(json[i].x);
+          }
           docs = json;
         })
         .catch(function () {

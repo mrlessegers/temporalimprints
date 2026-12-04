@@ -14,12 +14,12 @@ sitemap: false
 {% assign sep = "" %}
 [
 {% for p in site.posts -%}
-{{ sep }}{"k":"post","t":{{ p.title | default: "Untitled" | jsonify }},"u":{{ p.url | relative_url | jsonify }},"d":{{ p.date | date: "%Y-%m-%d" | jsonify }},"m":{{ p.date | date: "%-d %b %Y" | jsonify }},"c":{{ p.categories | join: ", " | jsonify }},"x":{{ p.content | strip_html | normalize_whitespace | jsonify }}}
+{{ sep }}{"k":"post","t":{{ p.title | default: "Untitled" | jsonify }},"u":{{ p.url | relative_url | jsonify }},"d":{{ p.date | date: "%Y-%m-%d" | jsonify }},"m":{{ p.date | date: "%-d %b %Y" | jsonify }},"c":{{ p.categories | join: ", " | jsonify }},"x":{{ p.content | markdownify | strip_html | normalize_whitespace | jsonify }}}
 {%- assign sep = "," -%}
 {% endfor %}
 {% for pg in site.pages -%}
 {%- unless pg.title == nil or pg.title == "" or skip contains pg.url -%}
-{{ sep }}{"k":"page","t":{{ pg.title | jsonify }},"u":{{ pg.url | relative_url | jsonify }},"d":"","m":"page","c":"","x":{{ pg.content | strip_html | normalize_whitespace | jsonify }}}
+{{ sep }}{"k":"page","t":{{ pg.title | jsonify }},"u":{{ pg.url | relative_url | jsonify }},"d":"","m":"page","c":"","x":{{ pg.content | markdownify | strip_html | normalize_whitespace | jsonify }}}
 {%- assign sep = "," -%}
 {%- endunless -%}
 {% endfor %}
