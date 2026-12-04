@@ -29,6 +29,15 @@ const PASSPHRASE = process.env.EDITOR_PASSPHRASE;
 const DRAFTS = "_drafts";
 const POSTS = "_posts";
 const ARCHIVE = "_archive";
+const IMAGES = "assets/img";
+
+// Raster formats only. An SVG is a script-carrying document, and one served
+// from the site's own origin could run against the site.
+const IMAGE_TYPES = ["jpg", "jpeg", "png", "gif", "webp", "avif"];
+
+// Vercel caps a function's request body at 4.5 MB and base64 adds a third, so
+// 3 MB of image is the real ceiling. Posts here want well under that anyway.
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
 // Draft saves carry [skip ci] so Vercel does not rebuild the site for work in
 // progress. Publishing deliberately omits it, which is what triggers the deploy.
@@ -124,15 +133,62 @@ function peek(text) {
   return out;
 }
 
+function refuse(message, status) {
+  const err = new Error(message);
+  err.status = status || 400;
+  throw err;
+}
+
 function guard(name) {
   // Only ever touch markdown directly inside the three folders this manages.
   const ok = new RegExp("^(" + [DRAFTS, POSTS, ARCHIVE].join("|") + ")/[A-Za-z0-9._-]+\\.(md|markdown)$");
-  if (!ok.test(String(name || ""))) {
-    const err = new Error("Refusing to touch a path outside the draft folders: " + name);
-    err.status = 400;
-    throw err;
-  }
+  if (!ok.test(String(name || ""))) refuse("Refusing to touch a path outside the draft folders: " + name);
   return name;
+}
+
+// A single image file somewhere under assets/img.
+function guardImage(path) {
+  const ok = new RegExp("^" + IMAGES + "/(?:[A-Za-z0-9._-]+/)*[A-Za-z0-9._-]+\\.(" + IMAGE_TYPES.join("|") + ")$", "i");
+  if (!ok.test(String(path || "")) || String(path).indexOf("..") > -1) {
+    refuse("Refusing to touch a path outside " + IMAGES + ": " + path);
+  }
+  return path;
+}
+
+// A folder to browse, which may only ever be assets/img or below it.
+function guardDir(dir) {
+  const clean = String(dir || IMAGES).replace(/\/+$/, "");
+  const ok = new RegExp("^" + IMAGES + "(?:/[A-Za-z0-9._-]+)*$");
+  if (!ok.test(clean) || clean.indexOf("..") > -1) refuse("Not a folder this manages: " + dir);
+  return clean;
+}
+
+// Mirrors _plugins/obsidian_images.rb, so a preview shows what the build will.
+function expandImages(text) {
+  return String(text)
+    .replace(/!\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]/g, function (m, file, alt) {
+      const label = /^\d+(x\d+)?$/.test((alt || "").trim()) ? "" : (alt || "").trim();
+      const name = file.trim().replace(/^\/+/, "");
+      const path = name.indexOf("/") > -1 ? name : IMAGES + "/" + name;
+      return "![" + label + "](/" + path.replace(/ /g, "%20") + ")";
+    })
+    .replace(/(!\[[^\]]*\]\(<?)(?:\.\/|(?:\.\.\/)+)?(assets\/)/g, "$1/$2");
+}
+
+// Front matter is configuration, not prose: it must not reach the preview.
+function stripFrontMatter(text) {
+  return String(text).replace(/^---\s*\n[\s\S]*?\n---\s*\n?/, "");
+}
+
+// Kramdown's {: .wide} attribute lists mean nothing to a GFM renderer, so turn
+// the image ones into real HTML with the class on, and drop the rest rather
+// than letting them show up as literal text in the preview.
+function applyAttributeLists(text) {
+  return String(text)
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)[^)]*\)\s*\{:\s*\.([A-Za-z0-9_-]+)\s*\}/g, function (m, alt, src, cls) {
+      return '<img src="' + src + '" alt="' + String(alt).replace(/"/g, "&quot;") + '" class="' + cls + '">';
+    })
+    .replace(/\{:[^}\n]*\}/g, "");
 }
 
 /* ------------------------------------------------------------- operations */
@@ -293,6 +349,122 @@ const actions = {
     const name = path.slice(path.indexOf("/") + 1);
     const fm = peek((await readFile(path)).text);
     return moveFile(path, `${ARCHIVE}/${name}`, `archive: ${fm.title || name}${SKIP}`);
+  },
+
+  /* ------------------------------------------------------------- preview */
+
+  // Rendered by GitHub rather than a bundled library, so the preview is real
+  // GFM instead of an approximation, with no third-party script on the page.
+  async render(body) {
+    const source = applyAttributeLists(expandImages(stripFrontMatter(body.text || "")));
+    if (!source.trim()) return { html: "" };
+
+    const html = await gh("/markdown", {
+      method: "POST",
+      body: JSON.stringify({ text: source, mode: "gfm", context: REPO }),
+    });
+
+    return { html: typeof html === "string" ? html : "" };
+  },
+
+  /* -------------------------------------------------------------- images */
+
+  async images(body) {
+    const dir = guardDir(body.dir);
+
+    let items;
+    try {
+      items = await gh(`/repos/${REPO}/contents/${dir}?ref=${encodeURIComponent(BRANCH)}`);
+    } catch (e) {
+      if (e.status === 404) return { dir, files: [], folders: [] };
+      throw e;
+    }
+    if (!Array.isArray(items)) return { dir, files: [], folders: [] };
+
+    const pattern = new RegExp("\\.(" + IMAGE_TYPES.join("|") + ")$", "i");
+
+    return {
+      dir,
+      parent: dir === IMAGES ? null : dir.slice(0, dir.lastIndexOf("/")),
+      folders: items
+        .filter((f) => f.type === "dir")
+        .map((f) => ({ name: f.name, path: f.path }))
+        .sort((a, b) => b.name.localeCompare(a.name)),
+      files: items
+        .filter((f) => f.type === "file" && pattern.test(f.name))
+        .map((f) => ({ name: f.name, path: f.path, sha: f.sha, size: f.size, url: "/" + f.path }))
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    };
+  },
+
+  async upload(body) {
+    const raw = String(body.name || "").split("/").pop();
+    const dot = raw.lastIndexOf(".");
+    const ext = dot > -1 ? raw.slice(dot + 1).toLowerCase() : "";
+
+    if (IMAGE_TYPES.indexOf(ext) === -1) {
+      refuse(`${ext ? "." + ext : "That file"} is not an image this accepts (${IMAGE_TYPES.join(", ")}).`);
+    }
+
+    // The same tidy, findable names the writing guide asks for.
+    const stem =
+      raw
+        .slice(0, dot)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60) || "image";
+
+    const name = `${stem}.${ext}`;
+    const path = `${IMAGES}/${name}`;
+
+    const data = String(body.data || "");
+    const bytes = Buffer.from(data, "base64");
+    if (!bytes.length) refuse("That file arrived empty.");
+    if (bytes.length > MAX_IMAGE_BYTES) {
+      refuse(`That image is ${(bytes.length / 1048576).toFixed(1)} MB. The limit is 3 MB, and under 500 KB is kinder to readers.`);
+    }
+
+    let sha = null;
+    try {
+      const existing = await gh(`/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`);
+      if (!body.replace) {
+        return { path, name, url: "/" + path, exists: true, size: existing.size };
+      }
+      sha = existing.sha; // replacing on purpose
+    } catch (e) {
+      if (e.status !== 404) throw e;
+    }
+
+    await gh(`/repos/${REPO}/contents/${path}`, {
+      method: "PUT",
+      body: JSON.stringify({
+        message: `image: ${name}${SKIP}`,
+        content: data,
+        branch: BRANCH,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+
+    return { path, name, url: "/" + path, size: bytes.length, uploaded: true };
+  },
+
+  async unlink(body) {
+    const path = guardImage(body.path);
+    const file = await gh(`/repos/${REPO}/contents/${path}?ref=${encodeURIComponent(BRANCH)}`);
+
+    await gh(`/repos/${REPO}/contents/${path}`, {
+      method: "DELETE",
+      body: JSON.stringify({
+        message: `remove image: ${path.split("/").pop()}${SKIP}`,
+        sha: file.sha,
+        branch: BRANCH,
+      }),
+    });
+
+    return { path, deleted: true };
   },
 };
 

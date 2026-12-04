@@ -45,7 +45,31 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       <input class="ti-editor__input" id="ti-caption" type="text" placeholder="*Vivre sa vie* (1962), dir. Jean-Luc Godard" />
 
       <label class="ti-editor__label" for="ti-body">Post<span class="ti-editor__hint" hidden> — editing an existing draft, front matter included</span></label>
-      <textarea class="ti-editor__body" id="ti-body" rows="18" spellcheck="true" placeholder="Markdown. Images as ![](/assets/img/file.jpg)"></textarea>
+
+      <div class="ti-editor__bar">
+        <span class="ti-editor__tools">
+          <button class="ti-editor__tool" type="button" data-wrap="**" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button class="ti-editor__tool" type="button" data-wrap="*" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button class="ti-editor__tool" type="button" data-line="## " title="Heading">H2</button>
+          <button class="ti-editor__tool" type="button" data-line="> " title="Quote">&rdquo;</button>
+          <button class="ti-editor__tool" type="button" data-line="- " title="List">&bull;</button>
+          <button class="ti-editor__tool" type="button" data-link="1" title="Link (Ctrl+K)">link</button>
+          <button class="ti-editor__tool" type="button" data-images="1" title="Images">image</button>
+        </span>
+        <span class="ti-editor__views">
+          <button class="ti-editor__tool is-on" type="button" data-view="write">Write</button>
+          <button class="ti-editor__tool" type="button" data-view="split">Split</button>
+          <button class="ti-editor__tool" type="button" data-view="preview">Preview</button>
+        </span>
+      </div>
+
+      <div class="ti-editor__panes" data-view="write">
+        <textarea class="ti-editor__body" id="ti-body" rows="18" spellcheck="true" placeholder="Markdown. Drag an image in, or paste one straight from the clipboard."></textarea>
+        <div class="ti-editor__preview">
+          <div class="ti-body ti-editor__rendered"></div>
+          <p class="ti-editor__previewnote"></p>
+        </div>
+      </div>
 
       <div class="ti-editor__actions">
         <button class="ti-editor__btn" id="ti-save" type="submit">Save draft</button>
@@ -53,6 +77,19 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         <span class="ti-editor__note">Saved drafts do not rebuild the site.</span>
       </div>
     </form>
+
+    <!-- Images -->
+    <section class="ti-editor__images" hidden>
+      <h2 class="ti-editor__heading">Images</h2>
+      <div class="ti-editor__drop">
+        <label class="ti-editor__btn ti-editor__btn--quiet" for="ti-file">Choose files</label>
+        <input id="ti-file" type="file" accept="image/jpeg,image/png,image/gif,image/webp,image/avif" multiple hidden />
+        <span class="ti-editor__note">or drop them here, or paste into the post. Under 500 KB is kindest; 3 MB is the limit.</span>
+      </div>
+      <p class="ti-editor__crumb"></p>
+      <p class="ti-editor__imgstatus" role="status" aria-live="polite"></p>
+      <ul class="ti-editor__grid"></ul>
+    </section>
 
     <h2 class="ti-editor__heading">Drafts</h2>
     <p class="ti-editor__status" role="status" aria-live="polite"></p>
@@ -74,6 +111,15 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     var status = root.querySelector(".ti-editor__status");
     var list = root.querySelector(".ti-editor__list");
     var hint = root.querySelector(".ti-editor__hint");
+    var panes = root.querySelector(".ti-editor__panes");
+    var rendered = root.querySelector(".ti-editor__rendered");
+    var previewNote = root.querySelector(".ti-editor__previewnote");
+    var imagesBox = root.querySelector(".ti-editor__images");
+    var grid = root.querySelector(".ti-editor__grid");
+    var crumb = root.querySelector(".ti-editor__crumb");
+    var imgStatus = root.querySelector(".ti-editor__imgstatus");
+    var fileInput = root.querySelector("#ti-file");
+    var drop = root.querySelector(".ti-editor__drop");
 
     var f = {
       title: root.querySelector("#ti-title"),
@@ -88,14 +134,31 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     var editing = null; // path of the draft loaded into the form, if any
     var busy = false;
     var dirty = false; // unsaved typing, so the leave-warning only fires when it should
+    var view = "write";
+    var previewTimer = null;
+    var lastPreviewed = null;
+    var dir = "assets/img";
+
+    // An image committed with [skip ci] is not deployed yet, so the site URL
+    // would 404. The local copy stands in until the next build.
+    var local = {};
 
     function esc(s) {
       return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function kb(bytes) {
+      return bytes >= 1048576 ? (bytes / 1048576).toFixed(1) + " MB" : Math.round(bytes / 1024) + " KB";
+    }
+
     function say(message, kind) {
       status.textContent = message || "";
       status.className = "ti-editor__status" + (kind ? " is-" + kind : "");
+    }
+
+    function sayImg(message, kind) {
+      imgStatus.textContent = message || "";
+      imgStatus.className = "ti-editor__imgstatus" + (kind ? " is-" + kind : "");
     }
 
     function call(action, payload) {
@@ -115,6 +178,316 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         .finally(function () {
           busy = false;
           root.classList.remove("is-busy");
+        });
+    }
+
+    /* ----------------------------------------------------------- the text */
+
+    // All edits go through here. insertText is used first because it keeps the
+    // textarea's own undo history intact; setRangeText is the fallback for
+    // when it is unavailable or refuses, which it can do without saying so.
+    function splice(text, from, to, cursor) {
+      var el = f.body;
+      el.focus();
+      el.setSelectionRange(from, to);
+
+      var native = false;
+      try {
+        native = !!(document.execCommand && document.execCommand("insertText", false, text));
+      } catch (e) {
+        native = false;
+      }
+      if (!native) el.setRangeText(text, from, to, "end");
+
+      if (typeof cursor === "number") el.setSelectionRange(cursor, cursor);
+      dirty = true;
+      schedulePreview();
+    }
+
+    function wrap(token) {
+      var el = f.body;
+      var a = el.selectionStart;
+      var b = el.selectionEnd;
+      var picked = el.value.slice(a, b);
+
+      if (picked) {
+        splice(token + picked + token, a, b, b + token.length * 2);
+      } else {
+        splice(token + token, a, b, a + token.length);
+      }
+    }
+
+    function prefixLine(token) {
+      var el = f.body;
+      var a = el.value.lastIndexOf("\n", el.selectionStart - 1) + 1;
+      splice(token, a, a);
+    }
+
+    function insert(text) {
+      var el = f.body;
+      splice(text, el.selectionStart, el.selectionEnd);
+    }
+
+    function addLink() {
+      var el = f.body;
+      var picked = el.value.slice(el.selectionStart, el.selectionEnd);
+      var url = window.prompt("Link to:", "https://");
+      if (!url) return;
+      var label = picked || window.prompt("Link text:", "") || url;
+      splice("[" + label + "](" + url + ")", el.selectionStart, el.selectionEnd);
+    }
+
+    /* -------------------------------------------------------------- views */
+
+    function setView(next) {
+      view = next;
+      panes.dataset.view = next;
+      root.querySelectorAll("[data-view]").forEach(function (b) {
+        if (b.dataset.view) b.classList.toggle("is-on", b.dataset.view === next);
+      });
+      if (next !== "write") schedulePreview(true);
+    }
+
+    function schedulePreview(now) {
+      if (view === "write") return;
+      clearTimeout(previewTimer);
+      previewTimer = setTimeout(preview, now ? 0 : 550);
+    }
+
+    // GitHub renders the markdown, so the preview is not a second opinion from
+    // a different library. The HTML is still scrubbed before it is inserted.
+    function preview() {
+      var text = f.body.value;
+      if (text === lastPreviewed) return;
+      lastPreviewed = text;
+
+      if (!text.trim()) {
+        rendered.innerHTML = "";
+        previewNote.textContent = "";
+        return;
+      }
+
+      previewNote.textContent = "Rendering…";
+      call("render", { text: text })
+        .then(function (r) {
+          rendered.innerHTML = "";
+          rendered.appendChild(scrub(r.html));
+          swapLocalImages();
+          previewNote.textContent = "";
+        })
+        .catch(function (e) {
+          previewNote.textContent = e.message;
+        });
+    }
+
+    // Defence in depth: the only author here is the site's own, but rendered
+    // HTML should not be able to run anything just because it came back.
+    function scrub(html) {
+      var doc = new DOMParser().parseFromString(String(html || ""), "text/html");
+
+      doc.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form,input,button,textarea").forEach(function (el) {
+        el.remove();
+      });
+
+      doc.body.querySelectorAll("*").forEach(function (el) {
+        Array.prototype.slice.call(el.attributes).forEach(function (at) {
+          var name = at.name.toLowerCase();
+          if (name.indexOf("on") === 0 || name === "srcdoc") el.removeAttribute(at.name);
+          if ((name === "href" || name === "src") && /^\s*(javascript|data:text\/html)/i.test(at.value)) el.removeAttribute(at.name);
+        });
+      });
+
+      var frag = document.createDocumentFragment();
+      while (doc.body.firstChild) frag.appendChild(doc.body.firstChild);
+      return frag;
+    }
+
+    // Point just-uploaded images at the local copy, since they are not live yet.
+    function swapLocalImages() {
+      rendered.querySelectorAll("img").forEach(function (img) {
+        var src = img.getAttribute("src") || "";
+        var path = src.replace(/^.*\/assets\/img\//, "assets/img/");
+        if (local[path]) {
+          img.src = local[path];
+          img.dataset.pending = "1";
+        }
+      });
+    }
+
+    /* ------------------------------------------------------------- images */
+
+    function showImages(open) {
+      imagesBox.hidden = open === false ? true : false;
+      if (!imagesBox.hidden) loadImages(dir);
+    }
+
+    function loadImages(where) {
+      sayImg("Loading…");
+      return call("images", { dir: where })
+        .then(function (data) {
+          dir = data.dir;
+          grid.innerHTML = "";
+          crumb.innerHTML = "";
+
+          if (data.parent !== null && data.parent !== undefined) {
+            var up = document.createElement("button");
+            up.type = "button";
+            up.className = "ti-editor__tool";
+            up.textContent = "← " + data.parent;
+            up.addEventListener("click", function () {
+              loadImages(data.parent);
+            });
+            crumb.appendChild(up);
+          }
+          crumb.appendChild(document.createTextNode(" " + data.dir + " "));
+
+          data.folders.forEach(function (d) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "ti-editor__tool";
+            b.textContent = d.name + "/";
+            b.addEventListener("click", function () {
+              loadImages(d.path);
+            });
+            crumb.appendChild(b);
+          });
+
+          data.files.forEach(function (file) {
+            grid.appendChild(tile(file));
+          });
+
+          sayImg(data.files.length + (data.files.length === 1 ? " image" : " images"));
+        })
+        .catch(function (e) {
+          sayImg(e.message, "bad");
+        });
+    }
+
+    function tile(file) {
+      var li = document.createElement("li");
+      li.className = "ti-editor__tile";
+
+      var pick = document.createElement("button");
+      pick.type = "button";
+      pick.className = "ti-editor__pick";
+      pick.title = "Insert " + file.name;
+
+      var img = document.createElement("img");
+      img.src = local[file.path] || file.url;
+      img.alt = "";
+      img.loading = "lazy";
+
+      var name = document.createElement("span");
+      name.className = "ti-editor__tilename";
+      name.textContent = file.name;
+
+      var size = document.createElement("span");
+      size.className = "ti-editor__tilesize";
+      size.textContent = kb(file.size || 0) + (local[file.path] ? " · not deployed yet" : "");
+
+      pick.appendChild(img);
+      pick.appendChild(name);
+      pick.appendChild(size);
+      pick.addEventListener("click", function () {
+        insert("![](/" + file.path + ")");
+        sayImg("Inserted " + file.name, "good");
+      });
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "ti-editor__tiledel";
+      del.title = "Delete " + file.name;
+      del.textContent = "×";
+      del.addEventListener("click", function () {
+        if (!window.confirm("Delete " + file.name + " from the repository? Any post using it will lose its image.")) return;
+        sayImg("Deleting…");
+        call("unlink", { path: file.path })
+          .then(function () {
+            delete local[file.path];
+            return loadImages(dir);
+          })
+          .then(function () {
+            sayImg("Deleted.", "good");
+          })
+          .catch(function (e) {
+            sayImg(e.message, "bad");
+          });
+      });
+
+      li.appendChild(pick);
+      li.appendChild(del);
+      return li;
+    }
+
+    function readAsBase64(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var out = String(reader.result);
+          resolve(out.slice(out.indexOf(",") + 1)); // drop the data: prefix
+        };
+        reader.onerror = function () {
+          reject(new Error("Could not read " + file.name));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Uploaded one at a time: each is its own commit, and a failure halfway
+    // should leave a clear message rather than a half-finished batch.
+    function uploadAll(files, insertAfter) {
+      var queue = Array.prototype.slice.call(files);
+      if (!queue.length) return Promise.resolve();
+
+      imagesBox.hidden = false;
+      var done = [];
+
+      return queue
+        .reduce(function (chain, file) {
+          return chain.then(function () {
+            sayImg("Uploading " + file.name + "…");
+            return readAsBase64(file)
+              .then(function (data) {
+                return call("upload", { name: file.name, data: data });
+              })
+              .then(function (r) {
+                if (r.exists) {
+                  if (!window.confirm(r.name + " already exists (" + kb(r.size || 0) + "). Replace it?")) {
+                    sayImg("Kept the existing " + r.name + ".");
+                    done.push(r);
+                    return;
+                  }
+                  return readAsBase64(file)
+                    .then(function (data) {
+                      return call("upload", { name: file.name, data: data, replace: true });
+                    })
+                    .then(function (rr) {
+                      local[rr.path] = URL.createObjectURL(file);
+                      done.push(rr);
+                    });
+                }
+                local[r.path] = URL.createObjectURL(file);
+                done.push(r);
+              });
+          });
+        }, Promise.resolve())
+        .then(function () {
+          if (insertAfter && done.length) {
+            insert(
+              done
+                .map(function (r) {
+                  return "![](/" + r.path + ")";
+                })
+                .join("\n\n")
+            );
+          }
+          return loadImages(dir);
+        })
+        .then(function () {
+          sayImg(done.length + (done.length === 1 ? " image ready" : " images ready") + ". They appear on the site at the next build.", "good");
+        })
+        .catch(function (e) {
+          sayImg(e.message, "bad");
         });
     }
 
@@ -176,10 +549,12 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
           editing = file.path;
           f.body.value = file.text; // the whole file, front matter and all
           dirty = false;
+          lastPreviewed = null;
           hint.hidden = false;
           compose.querySelector("#ti-save").textContent = "Save changes";
           f.title.disabled = f.cats.disabled = f.thumb.disabled = f.size.disabled = f.caption.disabled = true;
           say("Editing " + file.path);
+          schedulePreview(true);
           f.body.focus();
         })
         .catch(function (e) {
@@ -190,12 +565,14 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     function reset() {
       editing = null;
       dirty = false;
+      lastPreviewed = null;
       hint.hidden = true;
       compose.querySelector("#ti-save").textContent = "Save draft";
       f.title.disabled = f.cats.disabled = f.thumb.disabled = f.size.disabled = f.caption.disabled = false;
       f.title.value = f.thumb.value = f.caption.value = f.body.value = "";
       f.cats.value = "essays";
       f.size.value = "";
+      rendered.innerHTML = "";
       f.title.focus();
     }
 
@@ -220,7 +597,87 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         });
     }
 
-    /* ------------------------------------------------------------- forms */
+    /* ------------------------------------------------------------- wiring */
+
+    root.querySelectorAll(".ti-editor__tool").forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (b.dataset.wrap) wrap(b.dataset.wrap);
+        else if (b.dataset.line) prefixLine(b.dataset.line);
+        else if (b.dataset.link) addLink();
+        else if (b.dataset.images) showImages(imagesBox.hidden);
+        else if (b.dataset.view) setView(b.dataset.view);
+      });
+    });
+
+    f.body.addEventListener("keydown", function (e) {
+      if (!(e.metaKey || e.ctrlKey)) return;
+      var k = e.key.toLowerCase();
+      if (k === "b") {
+        e.preventDefault();
+        wrap("**");
+      } else if (k === "i") {
+        e.preventDefault();
+        wrap("*");
+      } else if (k === "k") {
+        e.preventDefault();
+        addLink();
+      }
+    });
+
+    f.body.addEventListener("input", schedulePreview);
+
+    // Paste an image straight into the post.
+    f.body.addEventListener("paste", function (e) {
+      var items = (e.clipboardData && e.clipboardData.files) || [];
+      var pics = Array.prototype.filter.call(items, function (file) {
+        return /^image\//.test(file.type);
+      });
+      if (!pics.length) return;
+      e.preventDefault();
+      uploadAll(pics, true);
+    });
+
+    // Or drop one on the text.
+    ["dragenter", "dragover"].forEach(function (type) {
+      f.body.addEventListener(type, function (e) {
+        e.preventDefault();
+        f.body.classList.add("is-drop");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (type) {
+      f.body.addEventListener(type, function () {
+        f.body.classList.remove("is-drop");
+      });
+    });
+    f.body.addEventListener("drop", function (e) {
+      var pics = Array.prototype.filter.call(e.dataTransfer.files || [], function (file) {
+        return /^image\//.test(file.type);
+      });
+      if (!pics.length) return;
+      e.preventDefault();
+      uploadAll(pics, true);
+    });
+
+    fileInput.addEventListener("change", function () {
+      uploadAll(fileInput.files, false);
+      fileInput.value = "";
+    });
+
+    ["dragenter", "dragover"].forEach(function (type) {
+      drop.addEventListener(type, function (e) {
+        e.preventDefault();
+        drop.classList.add("is-drop");
+      });
+    });
+    ["dragleave", "drop"].forEach(function (type) {
+      drop.addEventListener(type, function () {
+        drop.classList.remove("is-drop");
+      });
+    });
+    drop.addEventListener("drop", function (e) {
+      e.preventDefault();
+      uploadAll(e.dataTransfer.files || [], false);
+    });
 
     gate.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -242,7 +699,6 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         .catch(function (err) {
           key = null;
           say(err.message, "bad");
-          status.hidden = false;
           gate.appendChild(status);
         });
     });
@@ -296,7 +752,6 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       dirty = true;
     });
 
-    // Warn before losing unsaved typing.
     window.addEventListener("beforeunload", function (e) {
       if (dirty) {
         e.preventDefault();

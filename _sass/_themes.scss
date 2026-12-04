@@ -1454,3 +1454,272 @@ select.ti-editor__input {
     font-size: 1.25rem;
   }
 }
+
+/* Editor: toolbar, split preview, image shelf */
+.ti-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--global-divider-color);
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+.ti-editor__tools,
+.ti-editor__views {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+}
+
+.ti-editor__tool {
+  min-width: 1.9rem;
+  padding: 0.25rem 0.5rem;
+  font-family: Montserrat, "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--global-text-color-light);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.ti-editor__tool:hover {
+  color: var(--global-text-color);
+  border-color: var(--global-divider-color);
+}
+
+.ti-editor__tool.is-on {
+  color: var(--global-theme-color);
+  border-color: var(--global-theme-color);
+}
+
+/* Write / Split / Preview: one grid, columns switched per view */
+.ti-editor__panes {
+  display: grid;
+  gap: 1rem;
+  align-items: stretch;
+}
+
+.ti-editor__panes[data-view="write"] {
+  grid-template-columns: 1fr;
+}
+
+.ti-editor__panes[data-view="write"] .ti-editor__preview {
+  display: none;
+}
+
+.ti-editor__panes[data-view="preview"] {
+  grid-template-columns: 1fr;
+}
+
+.ti-editor__panes[data-view="preview"] .ti-editor__body {
+  display: none;
+}
+
+.ti-editor__panes[data-view="split"] {
+  grid-template-columns: 1fr 1fr;
+}
+
+.ti-editor__body.is-drop {
+  border-color: var(--global-theme-color);
+  border-style: dashed;
+}
+
+.ti-editor__preview {
+  max-height: 32rem;
+  padding: 0.9rem 1rem;
+  overflow-y: auto;
+  border: 1px solid var(--global-divider-color);
+  background: var(--global-card-bg-color);
+}
+
+/* The preview reuses the site's own post styles, so it is not a second
+   interpretation of the markdown -- but it must not break out of its column. */
+.ti-editor__rendered > :first-child {
+  margin-top: 0;
+}
+
+.ti-editor__rendered img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1rem 0;
+}
+
+.ti-editor__rendered img[data-pending] {
+  outline: 1px dashed var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+.ti-editor__rendered table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ti-editor__rendered pre {
+  overflow-x: auto;
+}
+
+.ti-editor__previewnote {
+  margin: 0.6rem 0 0;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+}
+
+.ti-editor__drop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.9rem 0 0.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px dashed var(--global-divider-color);
+  transition: border-color 0.15s ease;
+}
+
+.ti-editor__drop.is-drop {
+  border-color: var(--global-theme-color);
+}
+
+.ti-editor__drop label {
+  margin: 0;
+  letter-spacing: 0.14em;
+}
+
+.ti-editor__crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0.5rem 0 0;
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.6875rem;
+  color: var(--global-text-color-light);
+}
+
+.ti-editor__imgstatus {
+  display: block;
+  margin: 0.4rem 0 0.8rem;
+  min-height: 1.2em;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.8125rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+}
+
+.ti-editor__imgstatus.is-good {
+  color: var(--global-theme-color);
+  font-style: normal;
+}
+
+.ti-editor__imgstatus.is-bad {
+  color: var(--global-text-color);
+  font-style: normal;
+  border-bottom: 1px solid var(--global-theme-color);
+  display: inline-block;
+}
+
+.ti-editor__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.8rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ti-editor__tile {
+  position: relative;
+  margin: 0;
+}
+
+.ti-editor__pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 1px solid var(--global-divider-color);
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.ti-editor__pick:hover {
+  border-color: var(--global-theme-color);
+}
+
+.ti-editor__pick img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--global-code-bg-color);
+}
+
+.ti-editor__tilename,
+.ti-editor__tilesize {
+  display: block;
+  padding: 0.3rem 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+
+.ti-editor__tilename {
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.625rem;
+  color: var(--global-text-color);
+}
+
+.ti-editor__tilesize {
+  padding-bottom: 0.4rem;
+  font-family: Cardo, Georgia, "Times New Roman", serif;
+  font-size: 0.6875rem;
+  font-style: italic;
+  color: var(--global-text-color-light);
+}
+
+.ti-editor__tiledel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+  border: 1px solid var(--global-divider-color);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.ti-editor__tile:hover .ti-editor__tiledel,
+.ti-editor__tiledel:focus {
+  opacity: 1;
+}
+
+.ti-editor__tiledel:hover {
+  color: var(--global-theme-color);
+  border-color: var(--global-theme-color);
+}
+
+@media (max-width: 768px) {
+  /* Side-by-side is unreadable on a phone: Split falls back to one column */
+  .ti-editor__panes[data-view="split"] {
+    grid-template-columns: 1fr;
+  }
+}
