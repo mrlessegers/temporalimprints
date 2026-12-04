@@ -66,7 +66,10 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       <div class="ti-editor__panes" data-view="write">
         <textarea class="ti-editor__body" id="ti-body" rows="18" spellcheck="true" placeholder="Markdown. Drag an image in, or paste one straight from the clipboard."></textarea>
         <div class="ti-editor__preview">
-          <div class="ti-body ti-editor__rendered"></div>
+          <div class="ti-body">
+            <div class="ti-editor__lead"></div>
+            <div class="ti-editor__rendered"></div>
+          </div>
           <p class="ti-editor__previewnote"></p>
         </div>
       </div>
@@ -113,6 +116,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
     var hint = root.querySelector(".ti-editor__hint");
     var panes = root.querySelector(".ti-editor__panes");
     var rendered = root.querySelector(".ti-editor__rendered");
+    var lead = root.querySelector(".ti-editor__lead");
     var previewNote = root.querySelector(".ti-editor__previewnote");
     var imagesBox = root.querySelector(".ti-editor__images");
     var grid = root.querySelector(".ti-editor__grid");
@@ -237,6 +241,119 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       splice("[" + label + "](" + url + ")", el.selectionStart, el.selectionEnd);
     }
 
+    /* --------------------------------------------------------- thumbnail */
+
+    // thumbnail: accepts a path or Obsidian's [[still.jpg]], the way
+    // _plugins/obsidian_images.rb does when the site is built.
+    function resolveImage(value) {
+      var v = String(value || "")
+        .trim()
+        .replace(/^["']|["']$/g, "");
+      if (!v) return "";
+
+      var wiki = /^\[\[(.+?)\]\]$/.exec(v);
+      if (wiki) {
+        var name = wiki[1].trim().replace(/^\/+/, "");
+        return "/" + (name.indexOf("/") > -1 ? name : "assets/img/" + name);
+      }
+      if (/^https?:\/\//.test(v)) return v;
+      return "/" + v.replace(/^(?:\.\.\/)*\/?/, "");
+    }
+
+    function frontMatterText(text) {
+      var m = /^---\s*\n([\s\S]*?)\n---/.exec(text);
+      return m && m.index === 0 ? m[1] : null;
+    }
+
+    function fmValue(fm, name) {
+      var m = new RegExp("^" + name + ":\\s*(.*)$", "m").exec(fm || "");
+      return m
+        ? m[1]
+            .trim()
+            .replace(/^["']|["']$/g, "")
+        : "";
+    }
+
+    // An existing draft keeps its front matter in the textarea; a new one
+    // keeps it in the form fields. Either way the preview needs the same three.
+    function leadValues() {
+      if (editing) {
+        var fm = frontMatterText(f.body.value);
+        return {
+          src: resolveImage(fmValue(fm, "thumbnail")),
+          size: fmValue(fm, "thumbnail_size"),
+          caption: fmValue(fm, "thumbnail_caption"),
+        };
+      }
+      return { src: resolveImage(f.thumb.value), size: f.size.value, caption: f.caption.value };
+    }
+
+    // Rendered locally and separately from the body, so changing a caption
+    // does not cost a round trip to re-render the whole post.
+    function renderLead() {
+      var v = leadValues();
+      lead.innerHTML = "";
+      if (!v.src) return;
+
+      var figure = document.createElement("figure");
+      figure.className = "ti-lead" + (v.size ? " ti-lead--" + v.size : "");
+
+      var pathKey = v.src.replace(/^.*\/assets\/img\//, "assets/img/");
+      var img = document.createElement("img");
+      img.src = local[pathKey] || v.src;
+      img.alt = v.caption || f.title.value || "";
+      if (local[pathKey]) img.dataset.pending = "1";
+      figure.appendChild(img);
+
+      if (v.caption) {
+        var cap = document.createElement("figcaption");
+        // The real caption is markdownified; italics are all it usually needs,
+        // written either way (*Vivre sa vie* and _Artificial Intelligence_ both
+        // appear in the posts).
+        cap.innerHTML = esc(v.caption)
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+          .replace(/(^|\s)_([^_]+)_/g, "$1<em>$2</em>");
+        figure.appendChild(cap);
+      }
+
+      lead.appendChild(figure);
+    }
+
+    // Writes thumbnail: into the front matter already in the textarea, editing
+    // only that one line so the undo history survives.
+    function setThumbInFrontMatter(path) {
+      var text = f.body.value;
+      var m = /^(---\s*\n)([\s\S]*?)(\n---)/.exec(text);
+      if (!m || m.index !== 0) return false;
+
+      var start = m[1].length;
+      var body = m[2];
+      var line = "thumbnail: " + path;
+      var hit = /^thumbnail:.*$/m.exec(body);
+
+      if (hit) splice(line, start + hit.index, start + hit.index + hit[0].length);
+      else splice("\n" + line, start + body.length, start + body.length);
+
+      return true;
+    }
+
+    function setThumb(file) {
+      var path = "/" + file.path;
+
+      if (editing) {
+        if (!setThumbInFrontMatter(path)) {
+          sayImg("This draft has no front matter to put a thumbnail in.", "bad");
+          return;
+        }
+        sayImg("Thumbnail set to " + file.name + " in the front matter.", "good");
+      } else {
+        f.thumb.value = path;
+        dirty = true;
+        sayImg("Thumbnail set to " + file.name + ".", "good");
+      }
+      renderLead();
+    }
+
     /* -------------------------------------------------------------- views */
 
     function setView(next) {
@@ -245,7 +362,10 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       root.querySelectorAll("[data-view]").forEach(function (b) {
         if (b.dataset.view) b.classList.toggle("is-on", b.dataset.view === next);
       });
-      if (next !== "write") schedulePreview(true);
+      if (next !== "write") {
+        renderLead();
+        schedulePreview(true);
+      }
     }
 
     function schedulePreview(now) {
@@ -273,6 +393,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
           rendered.innerHTML = "";
           rendered.appendChild(scrub(r.html));
           swapLocalImages();
+          renderLead();
           previewNote.textContent = "";
         })
         .catch(function (e) {
@@ -393,6 +514,15 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
         sayImg("Inserted " + file.name, "good");
       });
 
+      var asThumb = document.createElement("button");
+      asThumb.type = "button";
+      asThumb.className = "ti-editor__tool ti-editor__tilethumb";
+      asThumb.textContent = "thumbnail";
+      asThumb.title = "Use " + file.name + " as the lead image";
+      asThumb.addEventListener("click", function () {
+        setThumb(file);
+      });
+
       var del = document.createElement("button");
       del.type = "button";
       del.className = "ti-editor__tiledel";
@@ -415,6 +545,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       });
 
       li.appendChild(pick);
+      li.appendChild(asThumb);
       li.appendChild(del);
       return li;
     }
@@ -472,6 +603,10 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
           });
         }, Promise.resolve())
         .then(function () {
+          if (!leadValues().src && done.length) {
+            // Nothing is set yet, so offer the first upload as the lead image.
+            sayImg("Uploaded. Use the thumbnail button below to set a lead image.");
+          }
           if (insertAfter && done.length) {
             insert(
               done
@@ -573,6 +708,7 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       f.cats.value = "essays";
       f.size.value = "";
       rendered.innerHTML = "";
+      lead.innerHTML = "";
       f.title.focus();
     }
 
@@ -624,7 +760,15 @@ description: Write a draft from anywhere. Drafts stay off the site until you pub
       }
     });
 
-    f.body.addEventListener("input", schedulePreview);
+    f.body.addEventListener("input", function () {
+      schedulePreview();
+      if (editing) renderLead(); // its front matter lives in the text
+    });
+
+    [f.thumb, f.size, f.caption, f.title].forEach(function (el) {
+      el.addEventListener("input", renderLead);
+      el.addEventListener("change", renderLead);
+    });
 
     // Paste an image straight into the post.
     f.body.addEventListener("paste", function (e) {

@@ -1723,3 +1723,26 @@ select.ti-editor__input {
     grid-template-columns: 1fr;
   }
 }
+
+/* Lead image in the preview, and the per-tile "use as thumbnail" action */
+.ti-editor__lead {
+  overflow: hidden; /* contains the float of a left/right lead image */
+}
+
+.ti-editor__lead .ti-lead {
+  margin-bottom: 1rem;
+}
+
+.ti-editor__lead img[data-pending] {
+  outline: 1px dashed var(--global-theme-color);
+  outline-offset: 3px;
+}
+
+.ti-editor__tilethumb {
+  display: block;
+  width: 100%;
+  margin-top: 0.15rem;
+  padding: 0.2rem 0.3rem;
+  text-align: center;
+  border-color: var(--global-divider-color);
+}
